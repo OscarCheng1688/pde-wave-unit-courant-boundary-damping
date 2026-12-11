@@ -18,18 +18,18 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 
 | Claim | Complete proof in paper | Lean status | Last passing build | Review |
 |---|---|---|---|---|
-| C0 (existence, explicit example) | yes (Lemma 2.1, Example 6.1) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
-| C1 (transport/reflection, ghost closure) | yes (Lemma 3.1, §2) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
-| C2 (dissipation identity) | yes (Theorem 3.2) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
-| C3 ($E^{n+2N}=(\rho_0\rho_1)^2E^n$) | yes (Theorem 3.3) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
-| C4 (uniform decay, exact rate) | yes (Corollary 3.4) | formalized (grid-index form; physical-time form is paper-only) | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
-| C5 (finite-time extinction) | yes (Theorem 3.5) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
+| C0 (existence, explicit example) | yes (Lemma 2.1, Example 6.1) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
+| C1 (transport/reflection, ghost closure) | yes (Lemma 3.1, §2) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
+| C2 (dissipation identity) | yes (Theorem 3.2) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
+| C3 ($E^{n+2N}=(\rho_0\rho_1)^2E^n$) | yes (Theorem 3.3) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
+| C4 (uniform decay, exact rate) | yes (Corollary 3.4) | formalized (grid-index form; physical-time form is paper-only) | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
+| C5 (finite-time extinction) | yes (Theorem 3.5) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
 | C6 (continuous law) | yes (Proposition 3.6) | paper-only | – | not yet reviewed |
-| C7 (separated solutions, any Courant number) | yes (Lemma 5.1) | pending CI | – | not yet reviewed |
+| C7 (separated solutions, any Courant number) | yes (Lemma 5.1) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
 | C8 (Courant number $<1$: decay rate $\le \pi^2h^2/(4k(1-\lambda^2))+O(h^3)$, no uniform decay) | yes (Theorem 5.2) | paper-only (algebraic step = C7) | – | not yet reviewed |
 | N1 (mode of C8 is the slowest; $O(h^4)$ error) | no – numerical evidence and conjecture only | – | – | – |
 
-The linked run built commit `2ac0917`; later commits touch only documentation, the paper and the numerics scripts unless a newer run is linked here.
+The linked run built commit `10d9af1`; later commits touch only documentation, the paper and the numerics scripts unless a newer run is linked here.
 
 ## Numerics
 
