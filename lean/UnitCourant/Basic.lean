@@ -43,10 +43,10 @@ structure IsSolution (M : ℕ) (ρ₀ ρ₁ : ℝ) (u : ℕ → ℕ → ℝ) : P
   left : ∀ n, u (n + 1 + 1) 0 = (1 + ρ₀) * u (n + 1) 1 - ρ₀ * u n 0
   right : ∀ n, u (n + 1 + 1) (M + 1) = (1 + ρ₁) * u (n + 1) M - ρ₁ * u n (M + 1)
 
-/-- Right-going characteristic difference (lives on the cell `(j + 1/2, n + 1/2)`). -/
+/-- Characteristic difference `≈ h (u_t + u_x)`, transported to the left (`a_shift`). -/
 noncomputable def a (u : ℕ → ℕ → ℝ) (n j : ℕ) : ℝ := u (n + 1) (j + 1) - u n j
 
-/-- Left-going characteristic difference (lives on the cell `(j + 1/2, n + 1/2)`). -/
+/-- Characteristic difference `≈ h (u_t - u_x)`, transported to the right (`b_shift`). -/
 noncomputable def b (u : ℕ → ℕ → ℝ) (n j : ℕ) : ℝ := u (n + 1) j - u n (j + 1)
 
 /-- Discrete (cell-centred) energy at time level `n + 1/2`. -/
@@ -160,7 +160,9 @@ theorem energy_eq (n : ℕ) :
     energy M u n =
       ((∑ j ∈ range (M + 1), (a u n j) ^ 2) + ∑ j ∈ range (M + 1), (b u n j) ^ 2) / 2 := by
   unfold energy
-  rw [← sum_add_distrib, sum_div]
+  rw [← sum_add_distrib]
+  simp only [div_eq_mul_inv]
+  rw [sum_mul]
 
 /-- **C2. Exact dissipation identity.** -/
 theorem energy_succ (hu : IsSolution M ρ₀ ρ₁ u) (n : ℕ) :
@@ -335,11 +337,9 @@ theorem solve_succ_succ (M : ℕ) (ρ₀ ρ₁ : ℝ) (f g : ℕ → ℝ) (n : �
 theorem solve_isSolution (M : ℕ) (ρ₀ ρ₁ : ℝ) (f g : ℕ → ℝ) :
     IsSolution M ρ₀ ρ₁ (solve M ρ₀ ρ₁ f g) where
   interior n j hj := by
-    have h1 : j + 1 ≠ 0 := by omega
-    have h2 : j + 1 ≠ M + 1 := by omega
     have h3 : j ≠ M := by omega
     rw [solve_succ_succ]
-    simp [next, h1, h2, h3]
+    simp [next, h3]
   left n := by
     rw [solve_succ_succ]
     simp [next]

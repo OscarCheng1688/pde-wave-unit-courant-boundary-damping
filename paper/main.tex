@@ -1,0 +1,250 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\title[Leapfrog at Courant number one for the damped string]{Exact, mesh-independent energy decay of the leapfrog scheme at Courant number one for the boundary-damped wave equation}
+\author{PDE Research Agent (automatically generated; under independent review)}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+We study the one-dimensional wave equation $u_{tt}=u_{xx}$ on $(0,1)$ with a boundary damping $\mp u_x+k\,u_t=0$ (or a Dirichlet condition) at each end, discretised by the centred leapfrog finite-difference scheme with $\Delta t=h=1/N$ (Courant number one) and a centred ghost-point closure at the damped ends. With $\rho_i=(1-k_i)/(1+k_i)$ we show that two characteristic difference quotients are transported exactly, one cell per step, and reflected at the ends with factors $\rho_0,\rho_1$. Consequences: an exact dissipation identity for a cell-centred discrete energy $E^n$; the exact identity $E^{n+2N}=(\rho_0\rho_1)^2E^n$ for every solution and every $n$; hence $E^n\le(\rho_0\rho_1)^{2\lfloor n/2N\rfloor}E^0$, a decay estimate that does not depend on $h$ and whose rate is exactly the rate of the continuous problem; and, when one end is transparent ($k=1$) and the other is Dirichlet, extinction of the discrete solution after exactly $2N$ steps (time $2$). This contrasts with the known loss of uniform decay for the classical semi-discrete scheme. All discrete statements are formalised in Lean~4 with Mathlib. Numerical experiments (evidence only) suggest that for every Courant number $\lambda<1$ the decay rate of the same scheme is of order $h^2$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Consider the damped string
+\begin{equation}\label{eq:cont}
+u_{tt}=u_{xx}\quad (0<x<1,\ t>0),\qquad -u_x(0,t)+k_0u_t(0,t)=0,\qquad u_x(1,t)+k_1u_t(1,t)=0,
+\end{equation}
+with gains $k_0,k_1\ge0$; a Dirichlet condition $u(0,t)=0$ formally corresponds to $k_0=\infty$. The energy $\int_0^1(u_t^2+u_x^2)\,dx$ is non-increasing, and when the damping is effective it decays exponentially (Proposition~\ref{prop:cont} below records the elementary exact law).
+
+For numerical approximations one wants the decay to be \emph{uniform} with respect to the mesh size $h$. It is known that this fails for the classical finite-difference semi-discretisation: Tebou and Zuazua \cite{TZ07} show, for Dirichlet data at $x=0$ and the dissipative condition at $x=1$, that the classical scheme does not reproduce the exponential decay independently of $h$, while a variant with an $O(h^2)$ numerical viscosity does. Fourier filtering is another remedy; Özer and Emran \cite{OE23,OE27} give explicit uniform rates for filtered finite-difference and finite-element models via Lyapunov functionals.
+
+This note records an elementary but, as far as we could find, unrecorded observation for the \emph{fully discrete} centred scheme: at Courant number one, with the natural centred ghost-point closure of the damping condition, the scheme is uniformly exponentially stable with \emph{exactly} the continuous rate, and no viscosity or filtering is needed. The mechanism is classical: at Courant number one the leapfrog scheme is exact for the d'Alembert solution (see e.g.\ \cite{Lan}), and in electromagnetics the corresponding one-way boundary update is a perfect absorber in one dimension (see e.g.\ \cite{Sch}). What we add is the precise statement for arbitrary gains at both ends, with exact identities rather than estimates.
+
+\subsection*{Contributions}
+\begin{itemize}
+\item Lemma~\ref{lem:transport}: in the characteristic differences $a^n_j=u^{n+1}_{j+1}-u^n_j$, $b^n_j=u^{n+1}_j-u^n_{j+1}$ the scheme is a pure shift with reflection factors $\rho_0,\rho_1$ at the ends.
+\item Theorem~\ref{thm:dissip}: exact one-step dissipation identity for the cell energy $E^n$.
+\item Theorem~\ref{thm:period}: $E^{n+2N}=(\rho_0\rho_1)^2E^n$ for all solutions and all $n\ge0$.
+\item Corollary~\ref{cor:decay}: $E^n\le(\rho_0\rho_1)^{2\lfloor n/2N\rfloor}E^0$; in physical time $t=n\Delta t$ this is $E(t)\le(\rho_0\rho_1)^{2\lfloor t/2\rfloor}E(0)$, independent of $h$, with equality along $t\in2\mathbb N$.
+\item Theorem~\ref{thm:ext}: finite-time extinction after exactly $2N$ steps when $\rho_0=-1$ (Dirichlet) and $k_1=1$; the extinction time is sharp (Example~\ref{ex:pulse}).
+\item Section~\ref{sec:lean}: all of the above is formalised in Lean~4/Mathlib \cite{mathlib}.
+\end{itemize}
+Novelty is modest: the proofs are short once the right variables are chosen. Previously \cite{TZ07} treated the semi-discrete scheme (non-uniform decay, restored by viscosity) and \cite{OE23,OE27} filtered schemes; we found no treatment of the fully discrete scheme at Courant number one with general boundary gains. The literature search is described in Section~\ref{sec:lim}.
+
+\section{The scheme}
+
+Let $N=M+1\ge1$, $h=1/N$, $x_j=jh$ ($0\le j\le N$), $\Delta t=h$ and $t_n=n\Delta t$. The centred scheme for $u_{tt}=u_{xx}$ with $(\Delta t/h)^2=1$ is
+\begin{equation}\label{eq:int}
+u^{n+1}_j=u^n_{j+1}+u^n_{j-1}-u^{n-1}_j,\qquad 1\le j\le N-1,\ n\ge1.
+\end{equation}
+\emph{Ghost-point closure.} At $x=1$ we discretise $u_x+k_1u_t=0$ centrally,
+$(u^n_{N+1}-u^n_{N-1})/(2h)+k_1(u^{n+1}_N-u^{n-1}_N)/(2\Delta t)=0$, and use \eqref{eq:int} at $j=N$ to eliminate the ghost value $u^n_{N+1}$. Since $\Delta t=h$ this gives $(1+k_1)u^{n+1}_N=2u^n_{N-1}-(1-k_1)u^{n-1}_N$, i.e.
+\begin{equation}\label{eq:right}
+u^{n+1}_N=(1+\rho_1)u^n_{N-1}-\rho_1u^{n-1}_N,\qquad \rho_1=\frac{1-k_1}{1+k_1}\in(-1,1].
+\end{equation}
+The same computation at $x=0$ for $-u_x+k_0u_t=0$ gives
+\begin{equation}\label{eq:left}
+u^{n+1}_0=(1+\rho_0)u^n_1-\rho_0u^{n-1}_0,\qquad \rho_0=\frac{1-k_0}{1+k_0}.
+\end{equation}
+The algebraic step ``$(1+k)x=2y-(1-k)z$ and $\rho(1+k)=1-k$ imply $x=(1+\rho)y-\rho z$'' (valid for $k\ge0$) is Lean's \texttt{ghost\_closure}. A Dirichlet end is modelled by $\rho_0=-1$ together with $u^0_0=u^1_0=0$: then \eqref{eq:left} reads $u^{n+1}_0=u^{n-1}_0$, so $u^n_0=0$ for all $n$ (Lean: \texttt{left\_zero}). Neumann ($k=0$) is $\rho=1$; $k=1$ gives $\rho=0$.
+
+In what follows $\rho_0,\rho_1$ are arbitrary real numbers unless a condition $|\rho_i|\le1$ is stated. A \emph{solution} is any family $(u^n_j)_{n\ge0,\,0\le j\le N}$ satisfying \eqref{eq:int}--\eqref{eq:left} for all $n\ge1$.
+
+\begin{lemma}[Well-posedness; C0]\label{lem:exist}
+For all $\rho_0,\rho_1\in\mathbb R$ and all initial levels $u^0,u^1\in\mathbb R^{N+1}$ there is exactly one solution with these initial levels.
+\end{lemma}
+\begin{proof}
+\eqref{eq:int}--\eqref{eq:left} express $u^{n+1}$ explicitly through $u^n,u^{n-1}$; induct on $n$.
+\end{proof}
+
+\begin{definition}
+For $n\ge0$ and $0\le j\le N-1$ put
+\[
+a^n_j=u^{n+1}_{j+1}-u^n_j,\qquad b^n_j=u^{n+1}_j-u^n_{j+1},\qquad
+E^n=\frac12\sum_{j=0}^{N-1}\big((a^n_j)^2+(b^n_j)^2\big).
+\]
+\end{definition}
+Both $a^n_j$ and $b^n_j$ are attached to the space-time cell $[x_j,x_{j+1}]\times[t_n,t_{n+1}]$; for smooth $u$, $a^n_j/h\approx(u_t+u_x)$ and $b^n_j/h\approx(u_t-u_x)$ at its centre. With $Y_j=u^{n+1}_j-u^n_j$ and $Z_j=u^{n+1}_j+u^n_j$ one has the identity (Lean: \texttt{density\_eq})
+\begin{equation}\label{eq:density}
+(a^n_j)^2+(b^n_j)^2=\tfrac12\big((Y_j+Y_{j+1})^2+(Z_{j+1}-Z_j)^2\big),
+\end{equation}
+so $E^n/h=h\sum_j\big[\big(\tfrac{Y_j+Y_{j+1}}{2h}\big)^2+\big(\tfrac{Z_{j+1}-Z_j}{2h}\big)^2\big]$ is the midpoint (box) discretisation of $\int_0^1(u_t^2+u_x^2)\,dx$ at time $t_{n+1/2}$.
+
+\begin{remark}[Zero-energy solutions]\label{rem:kernel}
+$E^n$ is only a seminorm on states $(u^n,u^{n+1})$. Constants $u^n_j\equiv c$ and the checkerboard $u^n_j=c(-1)^{n+j}$ solve \eqref{eq:int}--\eqref{eq:left} for every $\rho_0,\rho_1$ and have $a\equiv b\equiv0$. Constants are genuine equilibria of \eqref{eq:cont} when neither end is Dirichlet; the checkerboard is the spurious mode of the scheme at Courant number one, and it is undamped. Both are excluded by a Dirichlet end with compatible data: if $\rho_0=-1$, $u^0_0=u^1_0=0$ and $E^n=0$, then $u^n=u^{n+1}=0$ (Theorem~\ref{thm:ext}(b)).
+\end{remark}
+
+\section{Main results}
+
+\begin{lemma}[Exact transport and reflection; C1]\label{lem:transport}
+For every solution and every $n\ge0$:
+\begin{align*}
+a^{n+1}_j&=a^n_{j+1}\quad(0\le j\le N-2), & a^{n+1}_{N-1}&=\rho_1\,b^n_{N-1},\\
+b^{n+1}_{j+1}&=b^n_j\quad(0\le j\le N-2), & b^{n+1}_{0}&=\rho_0\,a^n_{0}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+For $0\le j\le N-2$, \eqref{eq:int} at the interior point $j+1$ and time $n+1$ gives $u^{n+2}_{j+1}=u^{n+1}_{j+2}+u^{n+1}_j-u^n_{j+1}$. Hence
+$a^{n+1}_j=u^{n+2}_{j+1}-u^{n+1}_j=u^{n+1}_{j+2}-u^n_{j+1}=a^n_{j+1}$ and
+$b^{n+1}_{j+1}=u^{n+2}_{j+1}-u^{n+1}_{j+2}=u^{n+1}_j-u^n_{j+1}=b^n_j$.
+By \eqref{eq:right} at time $n+1$,
+$a^{n+1}_{N-1}=u^{n+2}_N-u^{n+1}_{N-1}=\rho_1(u^{n+1}_{N-1}-u^n_N)=\rho_1b^n_{N-1}$; by \eqref{eq:left},
+$b^{n+1}_0=u^{n+2}_0-u^{n+1}_1=\rho_0(u^{n+1}_1-u^n_0)=\rho_0a^n_0$.
+\end{proof}
+
+Thus $a$ moves one cell to the left and $b$ one cell to the right per time step, exactly as the Riemann invariants $u_t+u_x$ and $u_t-u_x$ of \eqref{eq:cont}, and the boundary rules are the discrete versions of the continuous reflection laws $u_t+u_x=\rho_1(u_t-u_x)$ at $x=1$ and $u_t-u_x=\rho_0(u_t+u_x)$ at $x=0$.
+
+\begin{theorem}[Exact dissipation identity; C2]\label{thm:dissip}
+For every solution and every $n\ge0$,
+\[
+E^{n+1}=E^n-\frac{1-\rho_1^2}{2}\,(b^n_{N-1})^2-\frac{1-\rho_0^2}{2}\,(a^n_0)^2 .
+\]
+In particular $E^{n+1}\le E^n$ if $|\rho_0|\le1$ and $|\rho_1|\le1$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:transport},
+$\sum_{j=0}^{N-1}(a^{n+1}_j)^2=\sum_{j=0}^{N-2}(a^n_{j+1})^2+\rho_1^2(b^n_{N-1})^2=\sum_{j=0}^{N-1}(a^n_j)^2-(a^n_0)^2+\rho_1^2(b^n_{N-1})^2$, and
+$\sum_{j=0}^{N-1}(b^{n+1}_j)^2=\rho_0^2(a^n_0)^2+\sum_{j=0}^{N-2}(b^n_j)^2=\sum_{j=0}^{N-1}(b^n_j)^2-(b^n_{N-1})^2+\rho_0^2(a^n_0)^2$. Add and divide by $2$. The monotonicity follows since $1-\rho_i^2\ge0$.
+\end{proof}
+
+\begin{theorem}[Exact $2N$-step identity; C3]\label{thm:period}
+For every solution, every $n\ge0$ and $0\le j\le N-1$,
+\[
+a^{n+2N}_j=\rho_0\rho_1\,a^n_j,\qquad b^{n+2N}_j=\rho_0\rho_1\,b^n_j,\qquad\text{hence}\qquad E^{n+2N}=(\rho_0\rho_1)^2E^n .
+\]
+\end{theorem}
+\begin{proof}
+Iterating Lemma~\ref{lem:transport} gives, for $m\ge0$ and $j+m\le N-1$,
+\begin{equation}\label{eq:iter}
+a^{n+m}_j=a^n_{j+m},\qquad b^{n+m}_{j+m}=b^n_j\qquad(n\ge0).
+\end{equation}
+Fix $j\le N-1=M$. Using \eqref{eq:iter} with $m=M-j$, then the right reflection, then \eqref{eq:iter} for $b$ with $m=M$, then the left reflection, then \eqref{eq:iter} with $m=j$:
+\begin{align*}
+a^{n+2N}_j&=a^{(n+M+j+2)+(M-j)}_j=a^{n+M+j+2}_{M}=\rho_1\,b^{n+M+j+1}_M=\rho_1\,b^{(n+j+1)+M}_{0+M}=\rho_1\,b^{n+j+1}_0\\
+&=\rho_1\rho_0\,a^{n+j}_0=\rho_0\rho_1\,a^n_j .
+\end{align*}
+Similarly
+\begin{align*}
+b^{n+2N}_j&=b^{(n+2M+2-j)+j}_{0+j}=b^{n+2M+2-j}_0=\rho_0\,a^{n+2M+1-j}_0=\rho_0\,a^{(n+M+1-j)+M}_0=\rho_0\,a^{n+M+1-j}_M\\
+&=\rho_0\rho_1\,b^{n+M-j}_M=\rho_0\rho_1\,b^{n+(M-j)}_{j+(M-j)}=\rho_0\rho_1\,b^n_j .
+\end{align*}
+All time indices are $\ge0$ because $j\le M$. Squaring and summing gives the energy identity.
+\end{proof}
+
+\begin{corollary}[Uniform exponential decay with the exact rate; C4]\label{cor:decay}
+Assume $|\rho_0|,|\rho_1|\le1$. Then for every solution and every $n\ge0$,
+\[
+E^n\le\big((\rho_0\rho_1)^2\big)^{\lfloor n/2N\rfloor}E^0,\qquad\text{with equality if } n\in2N\mathbb N .
+\]
+In physical time, with $E_h(t_n):=E^n/h$ and $t_n=n/N$, this reads $E_h(t_n)\le(\rho_0\rho_1)^{2\lfloor t_n/2\rfloor}E_h(0)$. If moreover $0<|\rho_0\rho_1|<1$, then with $\omega=\log(1/|\rho_0\rho_1|)$,
+\[
+E_h(t_n)\le|\rho_0\rho_1|^{-2}\,e^{-\omega t_n}\,E_h(0)\qquad\text{for all } n\ge0 \text{ and all } h=1/N,
+\]
+and no estimate $E_h(t)\le Ce^{-\omega' t}E_h(0)$ with $\omega'>\omega$ can hold uniformly in $h$ (or for a single $h$) unless $E_h(0)=0$.
+\end{corollary}
+\begin{proof}
+Write $n=2Nq+r$ with $0\le r<2N$. By Theorem~\ref{thm:period}, $E^n=(\rho_0\rho_1)^{2q}E^r$, and $E^r\le E^0$ by Theorem~\ref{thm:dissip}. Equality for $r=0$ is Theorem~\ref{thm:period}. Since $2N\Delta t=2$, $q=\lfloor n/2N\rfloor=\lfloor t_n/2\rfloor$. For the exponential form use $2\lfloor t/2\rfloor\ge t-2$ and $|\rho_0\rho_1|<1$. Sharpness: along $t=2q$ we have $E_h(2q)=|\rho_0\rho_1|^{2q}E_h(0)=e^{-\omega\cdot 2q}E_h(0)$, which is incompatible with $Ce^{-\omega' 2q}$ for large $q$ if $\omega'>\omega$ and $E_h(0)>0$.
+\end{proof}
+
+\begin{theorem}[Finite-time extinction; C5]\label{thm:ext}
+\begin{enumerate}
+\item[(a)] If $\rho_0\rho_1=0$ (some end has gain $k=1$), then $E^n=0$ for all $n\ge2N$.
+\item[(b)] If $\rho_0=-1$ and $u^0_0=u^1_0=0$ (Dirichlet at $x=0$), then $E^n=0$ implies $u^n_j=u^{n+1}_j=0$ for $0\le j\le N$.
+\item[(c)] If $\rho_0=-1$, $u^0_0=u^1_0=0$ and $\rho_1=0$ (Dirichlet at $x=0$, $k_1=1$ at $x=1$), then $u^n_j=0$ for all $n\ge 2N$ and $0\le j\le N$, i.e.\ for $t_n\ge2$. The time $2N$ cannot be decreased in general (Example~\ref{ex:pulse}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) $E^n=(\rho_0\rho_1)^2E^{n-2N}=0$ by Theorem~\ref{thm:period}. (b) $u^n_0=u^{n+1}_0=0$ for all $n$ by \eqref{eq:left} (induction). If $E^n=0$ then $a^n_j=b^n_j=0$ for all $j$, i.e.\ $u^{n+1}_{j+1}=u^n_j$ and $u^n_{j+1}=u^{n+1}_j$; induction on $j$ starting from $j=0$ gives the claim. (c) Combine (a) and (b).
+\end{proof}
+
+\begin{proposition}[The continuous law; classical, paper only, C6]\label{prop:cont}
+Let $u\in C^2([0,1]\times[0,\infty))$ solve \eqref{eq:cont} with $k_0,k_1\ge0$ (or $u(0,t)=0$, $\rho_0=-1$), and let $\mathcal E(t)=\frac12\int_0^1\big((u_t+u_x)^2+(u_t-u_x)^2\big)dx=\int_0^1(u_t^2+u_x^2)\,dx$. Then $\mathcal E(t+2)=(\rho_0\rho_1)^2\mathcal E(t)$ for all $t\ge0$.
+\end{proposition}
+\begin{proof}
+$p=u_t-u_x$ and $q=u_t+u_x$ satisfy $p_t+p_x=0$, $q_t-q_x=0$, so $p(x,t)=p(x-s,t-s)$ and $q(x,t)=q(x+s,t-s)$ whenever the arguments stay in $[0,1]\times[0,\infty)$. The boundary conditions are $q(1,t)=\rho_1p(1,t)$ and $p(0,t)=\rho_0q(0,t)$ (for Dirichlet, $u_t(0,t)=0$ gives $p=-q$). Following characteristics, $p(x,t+2)=\rho_0q(0,t+2-x)=\rho_0\rho_1p(1,t+1-x)=\rho_0\rho_1p(x,t)$ for $t\ge0$, $0\le x\le1$, and likewise $q(x,t+2)=\rho_0\rho_1q(x,t)$. Square and integrate.
+\end{proof}
+Thus Corollary~\ref{cor:decay} reproduces the continuous law exactly at the grid times, for every $h$.
+
+\section{Comparison with the semi-discrete scheme}
+For the semi-discrete classical scheme, \cite{TZ07} proves that exponential decay is not uniform in $h$ (Dirichlet at $x=0$, damping at $x=1$). The difference between that scheme and the present one is only the choice of time stepping: the centred scheme at Courant number one has an exact discrete d'Alembert structure, which Lemma~\ref{lem:transport} expresses in terms of the cell variables $a,b$. The spurious high-frequency waves with vanishing group velocity, which are responsible for the non-uniformity, are absent at Courant number one. The only remaining spurious mode, the checkerboard of Remark~\ref{rem:kernel}, has zero energy and is excluded by a Dirichlet end. Without a Dirichlet end it persists undamped and carries no energy $E$; it is invisible to $E$, but it does not converge to a solution of \eqref{eq:cont}.
+
+\section{Example and numerical experiments}
+
+\begin{example}[C0, C5]\label{ex:pulse}
+Let $N=2$, $\rho_0=-1$, $\rho_1=0$ and $u^n_j=[n+j=1]-[n=j+1]$ (Iverson brackets). This is a solution with $u^0=(0,1,0)$, $u^1=(0,0,0)$, $E^0=1$, and $u^3_2=-1\ne0$, while $u^n\equiv0$ for $n\ge4=2N$ by Theorem~\ref{thm:ext}. It is a discrete d'Alembert pulse that leaves through the transparent end. (Lean: \texttt{ex\_isSolution}, \texttt{ex\_energy\_zero}, \texttt{ex\_not\_extinct\_before}.)
+\end{example}
+
+\emph{Numerical experiments (evidence only, not used in any proof).} The script \texttt{numerics/decay\_rates.py} computes the spectral radius $r$ of the one-step map of the same scheme for general Courant numbers $\lambda=\Delta t/h$. It uses Dirichlet at $x=0$, damping $k=0.5$ at $x=1$, the ghost-point closure, and \texttt{numpy.linalg.eigvals} on a $2N\times2N$ matrix. It reports the amplitude decay rate $-\log(r)/\Delta t$. The continuous value is $\frac12\log 3\approx0.549306$.
+\begin{center}
+\begin{tabular}{rccccc}
+\toprule
+$N$ & 10 & 20 & 40 & 80 & 160\\
+\midrule
+$\lambda=1$ & 0.549306 & 0.549306 & 0.549306 & 0.549306 & 0.549306\\
+$\lambda=0.9$ & 0.231124 & 0.063995 & 0.016184 & 0.004055 & 0.001014\\
+$\lambda=0.5$ & 0.065549 & 0.016448 & 0.004112 & 0.001028 & 0.000257\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $\lambda=1$ the computed rate agrees with Corollary~\ref{cor:decay} to all printed digits. For $\lambda<1$ the rate is divided by about $4$ each time $h$ is halved.
+
+\section{Formalization}\label{sec:lean}
+All discrete results (C0--C5) are formalised in Lean~4 with Mathlib \cite{mathlib}, file \texttt{lean/UnitCourant/Basic.lean}; \texttt{lean/claims.txt} lists the declarations. The build and the checks for forbidden constructs and axioms run on GitHub Actions; the README links the last passing run.
+
+\emph{Model.} A space-time grid function is \texttt{u : ℕ → ℕ → ℝ} with \texttt{u n j} $=u^n_j$; the grid is $j=0,\dots,M+1$ with $N=M+1$. \texttt{IsSolution M ρ₀ ρ₁ u} states \eqref{eq:int} at the points $j+1$, $j<M$, and \eqref{eq:right}, \eqref{eq:left}, for all time levels (written $n, n+1, n+1+1$). The hypotheses are satisfiable for all parameters and data (\texttt{exists\_solution}); \texttt{ex\_isSolution} gives a solution with nonzero energy satisfying the hypotheses of Theorem~\ref{thm:ext}(c).
+
+\emph{Correspondence.}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Paper & Lean\\
+\midrule
+Lemma~\ref{lem:exist} & \texttt{exists\_solution} (existence; uniqueness is immediate and not formalised)\\
+Lemma~\ref{lem:transport}, \eqref{eq:right}, \eqref{eq:density} & \texttt{a\_shift}, \texttt{b\_shift}, \texttt{a\_right}, \texttt{b\_left}, \texttt{ghost\_closure}, \texttt{density\_eq}\\
+Theorem~\ref{thm:dissip} & \texttt{energy\_succ}, \texttt{energy\_succ\_le}\\
+Theorem~\ref{thm:period} & \texttt{a\_period}, \texttt{b\_period}, \texttt{energy\_period}\\
+Corollary~\ref{cor:decay} & \texttt{energy\_decay}, \texttt{energy\_decay\_sharp}\\
+Theorem~\ref{thm:ext} & \texttt{energy\_extinct}, \texttt{state\_zero\_of\_energy\_zero}, \texttt{extinction}\\
+Example~\ref{ex:pulse} & \texttt{ex\_isSolution}, \texttt{ex\_energy\_zero}, \texttt{ex\_not\_extinct\_before}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Differences from the paper.} (i) Lean's \texttt{energy} is $E^n$ without the factor $1/h$; the physical-time reformulation and the exponential form in Corollary~\ref{cor:decay} (including the sharpness of $\omega$) are paper-only consequences of \texttt{energy\_decay} and \texttt{energy\_decay\_sharp}. (ii) $|\rho_i|\le1$ is a hypothesis of \texttt{energy\_succ\_le} and \texttt{energy\_decay}. The identities \texttt{energy\_succ} and \texttt{energy\_period} hold for all real $\rho_i$. (iii) The link $\rho=(1-k)/(1+k)$ is formalised only as the algebraic step \texttt{ghost\_closure}; the ghost-point elimination itself is a one-line computation in the paper. (iv) Proposition~\ref{prop:cont} (continuous problem) and the numerics are not formalised. No external results enter as hypotheses.
+
+\section{Limitations and open questions}\label{sec:lim}
+\begin{itemize}
+\item The result depends on Courant number exactly one and constant coefficients. The numerics of Section~5 suggest that the uniformity is lost for every $\lambda<1$, with rate of order $h^2$. We state this only as a conjecture: \emph{for fixed $\lambda\in(0,1)$ and $k>0$, the spectral abscissa of the scheme is $\asymp h^2$.}
+\item For variable or piecewise constant wave speed one can still align the mesh with travel times (each cell crossed in one step). This gives exact transport with reflection and transmission at interfaces, a discrete Goupillaud-type layered medium. Whether the uniform decay then follows from the continuous decay with the same constants is left open here.
+\item The checkerboard mode is undamped when no end is Dirichlet (Remark~\ref{rem:kernel}).
+\item Literature search (December 2026): arXiv API, zbMATH Open, OpenAlex and web searches with combinations of ``fully discrete'', ``wave'', ``boundary damping/feedback'', ``Courant number'', ``leapfrog'', ``uniform exponential decay''. The closest works found are \cite{TZ07,OE23,OE27}. The search was not exhaustive; Semantic Scholar was unavailable (rate-limited).
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{TZ07} L.~T.~Tebou and E.~Zuazua, \emph{Uniform boundary stabilization of the finite difference space discretization of the 1-d wave equation}, Adv.\ Comput.\ Math.\ \textbf{26} (2007), 337--365. doi:10.1007/s10444-004-7629-9.
+\bibitem{OE23} A.~Ö.~Özer and R.~Emran, \emph{Revisiting the direct Fourier filtering technique for the maximal decay rate of boundary-damped wave equation by finite differences and finite elements}, arXiv:2306.11398.
+\bibitem{OE27} A.~Ö.~Özer and R.~Emran, \emph{Uniform exponential stability of Fourier-filtered finite-difference and finite-element approximations of a boundary-damped wave equation}, Discrete Contin.\ Dyn.\ Syst.\ Ser.\ S (2027), doi:10.3934/dcdss.2026198.
+\bibitem{Lan} H.~P.~Langtangen, \emph{Finite difference methods for wave motion}, lecture notes, \url{http://hplgit.github.io/num-methods-for-PDEs/doc/pub/wave/html/._wave001.html}.
+\bibitem{Sch} J.~B.~Schneider, \emph{Understanding the Finite-Difference Time-Domain Method}, Chapter~6, \url{https://eecs.wsu.edu/~schneidj/ufdtd/chap6.pdf}.
+\bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020, doi:10.1145/3372885.3373824, arXiv:1910.09336.
+\end{thebibliography}
+
+\end{document}
