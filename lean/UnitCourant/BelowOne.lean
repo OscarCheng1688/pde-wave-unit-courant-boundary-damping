@@ -1,4 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
@@ -75,5 +76,48 @@ theorem sepSol_example :
   · simp [Complex.cos_pi_div_two]
   · simp [Complex.cos_pi_div_two]
   · simp [sepSol, Complex.sin_pi_div_two]
+
+/-! ## Courant number one with the backward one-sided closure
+
+`(u^{n+1}_N - u^{n+1}_{N-1})/h + k (u^{n+1}_N - u^n_N)/Δt = 0` with `Δt = h`, i.e.
+`(1 + k) u^{n+1}_N = u^{n+1}_{N-1} + k u^n_N`. -/
+
+/-- The scheme at Courant number one with the backward one-sided boundary closure. -/
+structure IsSolutionBack (M : ℕ) (k : ℝ) (u : ℕ → ℕ → ℂ) : Prop where
+  dirichlet : ∀ n, u n 0 = 0
+  interior : ∀ n j, j < M →
+    u (n + 1 + 1) (j + 1) = u (n + 1) (j + 1 + 1) + u (n + 1) j - u n (j + 1)
+  boundary : ∀ n,
+    (1 + (k : ℂ)) * u (n + 1) (M + 1) = u (n + 1) M + (k : ℂ) * u n (M + 1)
+
+/-- **C9. Separated solutions for the backward closure.** If `z² + 1 = 2 z cos θ` and
+`(1 + k) z sin (N θ) = z sin ((N - 1) θ) + k sin (N θ)`, then `z^n sin (j θ)` is a solution. -/
+theorem sepSol_isSolutionBack (M : ℕ) (k : ℝ) (z θ : ℂ)
+    (hD : z ^ 2 + 1 = 2 * Complex.cos θ * z)
+    (hB : (1 + (k : ℂ)) * z * Complex.sin (((M + 1 : ℕ) : ℂ) * θ)
+      = z * Complex.sin ((M : ℂ) * θ) + (k : ℂ) * Complex.sin (((M + 1 : ℕ) : ℂ) * θ)) :
+    IsSolutionBack M k (sepSol z θ) where
+  dirichlet n := by simp [sepSol]
+  interior n j _ := by
+    simp only [sepSol]
+    linear_combination (z ^ n * Complex.sin (((j + 1 : ℕ) : ℂ) * θ)) * hD
+      - z ^ (n + 1) * sin_three_term θ j
+  boundary n := by
+    simp only [sepSol]
+    linear_combination z ^ n * hB
+
+/-- Hypothesis check for C9 with a nontrivial damped solution: `k = 1`, `N = 1`, `z = 1/2`,
+and `θ` any complex number with `cos θ = 5/4`; then `u^0_1 = sin θ ≠ 0`. -/
+theorem sepSolBack_example :
+    ∃ θ : ℂ, IsSolutionBack 0 1 (sepSol (1 / 2) θ) ∧ sepSol (1 / 2) θ 0 1 ≠ 0 := by
+  obtain ⟨θ, hθ⟩ := Complex.cos_surjective (5 / 4)
+  refine ⟨θ, sepSol_isSolutionBack 0 1 (1 / 2) θ ?_ ?_, ?_⟩
+  · rw [hθ]; norm_num
+  · norm_num
+  · simp only [sepSol, pow_zero, one_mul, Nat.cast_one]
+    intro h
+    have h2 := Complex.sin_sq_add_cos_sq θ
+    rw [h, hθ] at h2
+    norm_num at h2
 
 end UnitCourant

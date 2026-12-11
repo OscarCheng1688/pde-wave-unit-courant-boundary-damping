@@ -45,7 +45,7 @@ This note records an elementary but, as far as we could find, unrecorded observa
 \item Theorem~\ref{thm:period}: $E^{n+2N}=(\rho_0\rho_1)^2E^n$ for all solutions and all $n\ge0$.
 \item Corollary~\ref{cor:decay}: $E^n\le(\rho_0\rho_1)^{2\lfloor n/2N\rfloor}E^0$; in physical time $t=n\Delta t$ this is $E(t)\le(\rho_0\rho_1)^{2\lfloor t/2\rfloor}E(0)$, independent of $h$, with equality along $t\in2\mathbb N$.
 \item Theorem~\ref{thm:ext}: finite-time extinction after exactly $2N$ steps when $\rho_0=-1$ (Dirichlet) and $k_1=1$; the extinction time is sharp (Example~\ref{ex:pulse}).
-\item Theorem~\ref{thm:below}: for every $\lambda\in(0,1)$ and $k>0$ the scheme has, for all small $h$, an eigenmode with decay rate $\pi^2h^2/(4k(1-\lambda^2))+O(h^3)$. Hence $\|A_h^n\|\ge e^{-r_ht_n}$ in every norm, and uniformity fails quantitatively. The proof uses an explicit separated solution (Lemma~\ref{lem:sep}) and the holomorphic implicit function theorem.\item Section~\ref{sec:lean}: everything except Proposition~\ref{prop:cont} and the analytic part of Theorem~\ref{thm:below} is formalised in Lean~4/Mathlib \cite{mathlib}.
+\item Theorem~\ref{thm:below}: for every $\lambda\in(0,1)$ and $k>0$ the scheme has, for all small $h$, an eigenmode with decay rate $\pi^2h^2/(4k(1-\lambda^2))+O(h^3)$. Hence $\|A_h^n\|\ge e^{-r_ht_n}$ in every norm, and uniformity fails quantitatively. The proof uses an explicit separated solution (Lemma~\ref{lem:sep}) and the holomorphic implicit function theorem.\item Theorem~\ref{thm:back}: at Courant number one the result depends on the closure. With the first-order one-sided closure the decay rate is $k\pi^2h^2/(4(1+k)^2)+O(h^3)$.\item Section~\ref{sec:lean}: everything except Proposition~\ref{prop:cont} and the analytic parts of Theorems~\ref{thm:below} and~\ref{thm:back} is formalised in Lean~4/Mathlib \cite{mathlib}.
 \end{itemize}
 Novelty is modest: the proofs are short once the right variables are chosen. Previously \cite{TZ07} treated the semi-discrete scheme (non-uniform decay, restored by viscosity) and \cite{OE23,OE27} filtered schemes; \cite{GH26} treats semi-discrete schemes spectrally. We found no treatment of the fully discrete scheme at Courant number one with general boundary gains, nor a quantitative rate for the fully discrete scheme with $\lambda<1$. The literature search is described in Section~\ref{sec:lim}.
 
@@ -247,6 +247,40 @@ Dividing by $\Delta t=\lambda\varepsilon$ and using $s_\pi^2=4\lambda^2(1-\lambd
 Theorem~\ref{thm:below} is an \emph{upper} bound $\le r_h$ on the best decay rate. The numerics of Section~\ref{sec:num} indicate that $z_N$ is the eigenvalue of largest modulus, so that the best rate equals $r_h$, and that the error is in fact $O(h^4)$. We have not proved either statement. The leading term blows up as $\lambda\uparrow1$, consistent with Corollary~\ref{cor:decay}. As $\lambda\downarrow0$ it tends to $\pi^2h^2/(4k)$. This suggests the same order $h^2$ for the classical semi-discrete scheme, for which \cite[Sec.~III]{GH26} shows qualitatively that some eigenvalues have real parts tending to $0$. Peichl and Wang \cite{PW98} analyse the asymptotics of the eigenvalues of a semi-discrete finite-difference approximation and give estimates of its stability margin. We have read only the abstract of \cite{PW98}, so an $h^2$ rate for a semi-discrete scheme may well be known. Theorem~\ref{thm:below} concerns the fully discrete scheme with $\lambda\in(0,1)$.
 \end{remark}
 
+\subsection*{The boundary closure matters}
+A natural alternative to the ghost-point closure is the first-order one-sided closure $(u^{n+1}_N-u^{n+1}_{N-1})/h+k(u^{n+1}_N-u^n_N)/\Delta t=0$, the fully discrete analogue of the classical semi-discrete closure in \cite[(32)]{GH26}. At $\Delta t=h$ it reads
+\begin{equation}\label{eq:back}
+(1+k)\,u^{n+1}_N=u^{n+1}_{N-1}+k\,u^n_N ,
+\end{equation}
+where $u^{n+1}_{N-1}$ is computed first from \eqref{eq:int}. With \eqref{eq:int}, $u^n_0=0$ and \eqref{eq:back} the one-step map $B_h$ is again explicit.
+
+\begin{lemma}[Separated solutions for \eqref{eq:back}; C9]\label{lem:sepback}
+If $z,\theta\in\mathbb C$ satisfy $z^2+1=2z\cos\theta$ and $(1+k)z\sin(N\theta)=z\sin((N-1)\theta)+k\sin(N\theta)$, then $u^n_j=z^n\sin(j\theta)$ solves \eqref{eq:int}, $u^n_0=0$ and \eqref{eq:back}.
+\end{lemma}
+\begin{proof}
+The interior equation is the case $\lambda=1$ of the computation in Lemma~\ref{lem:sep}. Multiplying the boundary relation by $z^n$ gives \eqref{eq:back}.
+\end{proof}
+
+\begin{theorem}[Loss of uniformity at Courant number one with the one-sided closure; C10]\label{thm:back}
+Fix $k>0$. There are $N_0$ and $C$ such that for $N\ge N_0$ the map $B_h$ has an eigenvalue $z_N$ with
+\[
+|z_N|=e^{-r_h\Delta t},\qquad\Big|r_h-\frac{k\pi^2h^2}{4(1+k)^2}\Big|\le Ch^3 .
+\]
+Consequently $\|B_h^n\|\ge e^{-r_ht_n}$ in every norm, and no $h$-uniform exponential decay holds.
+\end{theorem}
+\begin{proof}
+Take $z=e^{i\theta}$, so the first relation of Lemma~\ref{lem:sepback} holds. Dividing the second by $z$ and using $\sin((N-1)\theta)=\sin(N\theta)\cos\theta-\cos(N\theta)\sin\theta$, it becomes
+$\sin(N\theta)\big[\cos\theta-(1+k)+ke^{-i\theta}\big]-\cos(N\theta)\sin\theta=0$.
+Put $\theta=\pi-\delta$, $\varepsilon=1/N$ and $N\delta=\pi+\eta$. As in Step~2 of the proof of Theorem~\ref{thm:below} this is equivalent to
+\[
+F(\eta,\varepsilon):=\sin\eta\;g\big(\varepsilon(\pi+\eta)\big)-\cos\eta\,\sin\big(\varepsilon(\pi+\eta)\big)=0,\qquad g(\delta)=1+k+\cos\delta+ke^{i\delta}.
+\]
+$F$ is entire, $F(0,0)=0$, $\partial_\eta F(0,0)=g(0)=2(1+k)\ne0$, so the holomorphic implicit function theorem gives a holomorphic root $\eta(\varepsilon)$ near $0$ with $\eta(0)=0$. Insert $\eta=a\varepsilon+b\varepsilon^2+O(\varepsilon^3)$, $g(\delta)=g_0+ik\delta+O(\delta^2)$ with $g_0=2(1+k)$, $\sin\eta=\eta+O(\varepsilon^3)$, $\cos\eta=1+O(\varepsilon^2)$ and $\sin\delta=\varepsilon\pi+a\varepsilon^2+O(\varepsilon^3)$. This gives
+$F=\varepsilon(ag_0-\pi)+\varepsilon^2(bg_0+ik\pi a-a)+O(\varepsilon^3)$, hence $a=\pi/g_0$ (real) and $b=a(1-ik\pi)/g_0$, so $\operatorname{Im}\eta(\varepsilon)=-\frac{k\pi^2}{g_0^2}\varepsilon^2+O(\varepsilon^3)$. With $\theta_N=\pi-\varepsilon(\pi+\eta(\varepsilon))$ and $z_N=e^{i\theta_N}$ we get $-\log|z_N|=\operatorname{Im}\theta_N=-\varepsilon\operatorname{Im}\eta=\frac{k\pi^2}{4(1+k)^2}\varepsilon^3+O(\varepsilon^4)$. Divide by $\Delta t=\varepsilon$. As before $\sin\theta_N\ne0$ for large $N$, so $z_N$ is an eigenvalue of $B_h$ by Lemma~\ref{lem:sepback}. The consequence follows as in Step~4 of Theorem~\ref{thm:below}.
+\end{proof}
+
+So at Courant number one, the exact uniform decay of Corollary~\ref{cor:decay} depends on the centred ghost-point closure: the one-sided closure \eqref{eq:back} has decay rate $O(h^2)$. Numerically (\texttt{numerics/closures.py}, $k=0.5$) the slowest eigenvalue of $B_h$ gives the rates $0.006090,\,0.001443,\,0.000351,\,0.000087,\,0.000022$ for $N=10,20,40,80,160$, while $k\pi^2h^2/(4(1+k)^2)=2.14\times10^{-5}$ for $N=160$. The centred one-sided closure $u^{n+1}_N=u^{n-1}_N-(2/k)(u^n_N-u^n_{N-1})$ is even unstable for $k=0.5$: the spectral radius is $5$ for every $N$ tested.
+
 \section{Example and numerical experiments}\label{sec:num}
 
 \begin{example}[C0, C5]\label{ex:pulse}
@@ -268,7 +302,7 @@ $\lambda=0.5$ & 0.065549 & 0.016448 & 0.004112 & 0.001028 & 0.000257\\
 For $\lambda=1$ the computed rate agrees with Corollary~\ref{cor:decay} to all printed digits. For $\lambda<1$ the rate is divided by about $4$ each time $h$ is halved.
 
 \section{Formalization}\label{sec:lean}
-All discrete results C0--C5 and Lemma C7 are formalised in Lean~4 with Mathlib \cite{mathlib}, files \texttt{lean/UnitCourant/Basic.lean} and \texttt{lean/UnitCourant/BelowOne.lean}; \texttt{lean/claims.txt} lists the declarations. The build and the checks for forbidden constructs and axioms run on GitHub Actions; the last passing run at the time of writing is \url{https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380} (commit \texttt{10d9af1}); the README links the most recent one.
+All discrete results C0--C5 and Lemmas C7, C9 are formalised in Lean~4 with Mathlib \cite{mathlib}, files \texttt{lean/UnitCourant/Basic.lean} and \texttt{lean/UnitCourant/BelowOne.lean}; \texttt{lean/claims.txt} lists the declarations. The build and the checks for forbidden constructs and axioms run on GitHub Actions; the last passing run at the time of writing is \url{https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380} (commit \texttt{10d9af1}); the README links the most recent one.
 
 \emph{Model.} A space-time grid function is \texttt{u :\ $\mathbb N\to\mathbb N\to\mathbb R$} with \texttt{u n j} $=u^n_j$; the grid is $j=0,\dots,M+1$ with $N=M+1$. \texttt{IsSolution M $\rho_0$ $\rho_1$ u} states \eqref{eq:int} at the points $j+1$, $j<M$, and \eqref{eq:right}, \eqref{eq:left}, for all time levels (written $n, n+1, n+1+1$). The hypotheses are satisfiable for all parameters and data (\texttt{exists\_solution}); \texttt{ex\_isSolution} gives a solution with nonzero energy satisfying the hypotheses of Theorem~\ref{thm:ext}(c).
 
@@ -288,11 +322,13 @@ Theorem~\ref{thm:ext} & \texttt{energy\_extinct}, \texttt{state\_zero\_of\_energ
 Example~\ref{ex:pulse} & \texttt{ex\_isSolution}, \texttt{ex\_energy\_zero}, \texttt{ex\_not\_extinct\_before}\\
 Lemma~\ref{lem:sep} & \texttt{sepSol\_isSolution} (file \texttt{BelowOne.lean}; example \texttt{sepSol\_example})\\
 Theorem~\ref{thm:below} & not formalised (holomorphic implicit function theorem, asymptotics)\\
+Lemma~\ref{lem:sepback} & \texttt{sepSol\_isSolutionBack} (example \texttt{sepSolBack\_example})\\
+Theorem~\ref{thm:back} & not formalised\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\emph{Differences from the paper.} (i) Lean's \texttt{energy} is $E^n$ without the factor $1/h$; the physical-time reformulation and the exponential form in Corollary~\ref{cor:decay} (including the sharpness of $\omega$) are paper-only consequences of \texttt{energy\_decay} and \texttt{energy\_decay\_sharp}. (ii) $|\rho_i|\le1$ is a hypothesis of \texttt{energy\_succ\_le} and \texttt{energy\_decay}. The identities \texttt{energy\_succ} and \texttt{energy\_period} hold for all real $\rho_i$. (iii) The link $\rho=(1-k)/(1+k)$ is formalised only as the algebraic step \texttt{ghost\_closure}; the ghost-point elimination itself is a one-line computation in the paper. (iv) Proposition~\ref{prop:cont} (continuous problem), Theorem~\ref{thm:below} and the numerics are not formalised. For Lemma~\ref{lem:sep} the Lean structure \texttt{IsSolutionL} encodes \eqref{eq:intl}--\eqref{eq:bdl} for complex-valued grid functions, and the relations \eqref{eq:DB} are its hypotheses. Its example uses $\lambda=1$, $k=0$, $N=1$, $\theta=\pi/2$, $z=i$ and shows that the hypotheses admit a nontrivial solution. No external results enter as hypotheses.
+\emph{Differences from the paper.} (i) Lean's \texttt{energy} is $E^n$ without the factor $1/h$; the physical-time reformulation and the exponential form in Corollary~\ref{cor:decay} (including the sharpness of $\omega$) are paper-only consequences of \texttt{energy\_decay} and \texttt{energy\_decay\_sharp}. (ii) $|\rho_i|\le1$ is a hypothesis of \texttt{energy\_succ\_le} and \texttt{energy\_decay}. The identities \texttt{energy\_succ} and \texttt{energy\_period} hold for all real $\rho_i$. (iii) The link $\rho=(1-k)/(1+k)$ is formalised only as the algebraic step \texttt{ghost\_closure}; the ghost-point elimination itself is a one-line computation in the paper. (iv) Proposition~\ref{prop:cont} (continuous problem), Theorems~\ref{thm:below} and~\ref{thm:back} and the numerics are not formalised. For Lemma~\ref{lem:sep} the Lean structure \texttt{IsSolutionL} encodes \eqref{eq:intl}--\eqref{eq:bdl} for complex-valued grid functions, and the relations \eqref{eq:DB} are its hypotheses. Its example uses $\lambda=1$, $k=0$, $N=1$, $\theta=\pi/2$, $z=i$ and shows that the hypotheses admit a nontrivial solution. No external results enter as hypotheses.
 
 \section{Limitations and open questions}\label{sec:lim}
 \begin{itemize}

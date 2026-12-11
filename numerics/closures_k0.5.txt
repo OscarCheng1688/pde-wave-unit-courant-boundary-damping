@@ -1,0 +1,18 @@
+ghost
+  N=  10 spectral radius 0.94655082  rate*(1/dt) 0.549306
+  N=  20 spectral radius 0.97290843  rate*(1/dt) 0.549306
+  N=  40 spectral radius 0.98636121  rate*(1/dt) 0.549306
+  N=  80 spectral radius 0.99315719  rate*(1/dt) 0.549306
+  N= 160 spectral radius 0.99657272  rate*(1/dt) 0.549306
+backward
+  N=  10 spectral radius 0.99939119  rate*(1/dt) 0.006090
+  N=  20 spectral radius 0.99992787  rate*(1/dt) 0.001443
+  N=  40 spectral radius 0.99999121  rate*(1/dt) 0.000351
+  N=  80 spectral radius 0.99999892  rate*(1/dt) 0.000087
+  N= 160 spectral radius 0.99999987  rate*(1/dt) 0.000022
+centred_onesided
+  N=  10 spectral radius 5.00000000  rate*(1/dt) -16.094379
+  N=  20 spectral radius 5.00000000  rate*(1/dt) -32.188758
+  N=  40 spectral radius 5.00000000  rate*(1/dt) -64.377516
+  N=  80 spectral radius 5.00000000  rate*(1/dt) -128.755033
+  N= 160 spectral radius 5.00000000  rate*(1/dt) -257.510066

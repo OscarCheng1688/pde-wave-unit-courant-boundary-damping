@@ -13,6 +13,7 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 - C4: $E^n \le (\rho_0\rho_1)^{2\lfloor n/2N\rfloor} E^0$, uniformly in $h$, with equality along $n=2Nq$.
 - C5: if one end is transparent ($k=1$) the energy vanishes after $2N$ steps (time 2); with a Dirichlet end the solution vanishes identically, and $2N$ is sharp.
 - C7/C8: for Courant number $\lambda<1$ the same scheme has an eigenmode decaying only at rate $\pi^2h^2/(4k(1-\lambda^2))+O(h^3)$, so uniform exponential decay fails in every norm (C7 formalized, C8 paper proof).
+- C9/C10: at Courant number one the exactness depends on the centred ghost-point closure; the first-order one-sided closure has decay rate $k\pi^2h^2/(4(1+k)^2)+O(h^3)$.
 
 ## Status
 
@@ -27,13 +28,15 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 | C6 (continuous law) | yes (Proposition 3.6) | paper-only | – | not yet reviewed |
 | C7 (separated solutions, any Courant number) | yes (Lemma 5.1) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
 | C8 (Courant number $<1$: decay rate $\le \pi^2h^2/(4k(1-\lambda^2))+O(h^3)$, no uniform decay) | yes (Theorem 5.2) | paper-only (algebraic step = C7) | – | not yet reviewed |
+| C9 (separated solutions, one-sided closure) | yes (Lemma 5.4) | pending CI | – | not yet reviewed |
+| C10 (one-sided closure at Courant number one: rate $k\pi^2h^2/(4(1+k)^2)+O(h^3)$) | yes (Theorem 5.5) | paper-only (algebraic step = C9) | – | not yet reviewed |
 | N1 (mode of C8 is the slowest; $O(h^4)$ error) | no – numerical evidence and conjecture only | – | – | – |
 
 The linked run built commit `10d9af1`; later commits touch only documentation, the paper and the numerics scripts unless a newer run is linked here.
 
 ## Numerics
 
-`numerics/decay_rates.py` (numpy) prints the spectral decay rates of the scheme for Courant numbers 1, 0.9, 0.5; output in `numerics/decay_rates_k0.5.txt`. Exploratory only.
+`numerics/decay_rates.py` (numpy) prints the spectral decay rates of the scheme for Courant numbers 1, 0.9, 0.5; output in `numerics/decay_rates_k0.5.txt`; `numerics/closures.py` compares boundary closures at Courant number one (output `numerics/closures_k0.5.txt`). Exploratory only.
 
 ## Reproduce the Lean build
 
