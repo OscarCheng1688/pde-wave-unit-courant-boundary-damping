@@ -26,3 +26,5 @@ C7  UnitCourant.sepSol_isSolution
 C7  UnitCourant.sepSol_example
 C9  UnitCourant.sepSol_isSolutionBack
 C9  UnitCourant.sepSolBack_example
+C11 UnitCourant.norm_pow_sub_pow_le
+C11 UnitCourant.norm_pow_le_of_perturb

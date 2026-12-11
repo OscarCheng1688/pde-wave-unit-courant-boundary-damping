@@ -31,7 +31,7 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 | C8 (Courant number $<1$: decay rate $\le \pi^2h^2/(4k(1-\lambda^2))+O(h^4)$, no uniform decay) | yes (Theorem 5.2) | paper-only (algebraic step = C7) | – | not yet reviewed |
 | C9 (separated solutions, one-sided closure) | yes (Lemma 5.6) | formalized | [run 48873194287](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48873194287) | not yet reviewed |
 | C10 (one-sided closure at Courant number one: rate $k\pi^2h^2/(4(1+k)^2)+O(h^3)$) | yes (Theorem 5.7) | paper-only (algebraic step = C9) | – | not yet reviewed |
-| C11 (uniform decay persists if $1-\lambda\le\beta_0h^2$) | yes (Theorem 5.4) | paper-only | – | not yet reviewed |
+| C11 (uniform decay persists if $1-\lambda\le\beta_0h^2$) | yes (Theorem 5.4) | paper-only; abstract perturbation core (steps (iii)–(iv)) formalized | see C0 row | not yet reviewed |
 | N1 (mode of C8 is the slowest) | no – numerical evidence and conjecture only | – | – | – |
 | N2 (uniform decay iff $1-\lambda=O(h^2)$) | no – numerical evidence only (the 'if' direction with a small constant is C11) | – | – | – |
 
