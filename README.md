@@ -14,7 +14,7 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 - C5: if one end is transparent ($k=1$) the energy vanishes after $2N$ steps (time 2); with a Dirichlet end the solution vanishes identically, and $2N$ is sharp for every $N$.
 - C7/C8: for Courant number $\lambda<1$ the same scheme has an eigenmode decaying only at rate $\pi^2h^2/(4k(1-\lambda^2))+O(h^4)$, so uniform exponential decay fails in every norm (C7 formalized, C8 paper proof).
 - C11: conversely, uniform decay persists when $1-\lambda\le\beta_0h^2$ for an explicit $\beta_0(k)>0$ (perturbation of the exact case).
-- C12: the rate formula holds uniformly as $\lambda\uparrow1$, so uniform decay fails whenever $\lambda\to1$ with $N^2(1-\lambda)\to\infty$; with C11 the threshold $1-\lambda\asymp h^2$ is sharp up to constants.
+- C12: the rate formula holds uniformly as $\lambda\uparrow1$, so uniform decay fails whenever $\lambda\to1$ with $N^2(1-\lambda)\to\infty$; with C11 the scale $h^2$ is sharp: uniform decay if $N^2(1-\lambda)\le\beta_0$, none if $N^2(1-\lambda)\to\infty$; bounded $N^2(1-\lambda)>\beta_0$ is open.
 - C9/C10: at Courant number one the exactness depends on the centred ghost-point closure; the first-order one-sided closure has decay rate $k\pi^2h^2/(4(1+k)^2)+O(h^3)$.
 
 ## Status
@@ -33,13 +33,13 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 | C9 (separated solutions, one-sided closure) | yes (Lemma 5.8) | formalized | [run 48874242355](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48874242355) | minor issues @9c87595 (correct; presentational fixes applied since) |
 | C10 (one-sided closure at Courant number one: rate $k\pi^2h^2/(4(1+k)^2)+O(h^3)$) | yes (Theorem 5.9) | paper-only (algebraic step = C9) | – | minor issues @9c87595 (correct; presentational fixes applied since) |
 | C11 (uniform decay persists if $1-\lambda\le\beta_0h^2$) | yes (Theorem 5.4) | paper-only; abstract perturbation core (steps (iii)–(iv)) formalized | [run 48874242355](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48874242355) | minor issues @9c87595 (correct; presentational fixes applied since) |
-| C12 (uniformly in $\lambda\uparrow1$: rate $\pi^2h^2/(4k(1-\lambda^2))+O(h^3/(1-\lambda^2)^{3/2})$; no uniform decay if $N^2(1-\lambda)\to\infty$) | yes (Theorem 5.6) | paper-only | – | not yet reviewed |
+| C12 (uniformly in $\lambda\uparrow1$: rate $\pi^2h^2/(4k(1-\lambda^2))+O(h^3/(1-\lambda^2)^{3/2})$; no uniform decay if $N^2(1-\lambda)\to\infty$) | yes (Theorem 5.6) | paper-only | – | minor issues @9af6c82 (correct; wording and Step 4(c) detail fixed since) |
 | N1 (mode of C8 is the slowest) | no – numerical evidence and conjecture only | – | – | – |
 | N2 (uniform decay iff $1-\lambda=O(h^2)$) | no – numerical evidence only (proved: 'if' with a small constant, C11; failure when $N^2(1-\lambda)\to\infty$, C12) | – | – | – |
 
 The linked run built commit `0eb0f7e`, the last commit that changes `lean/`; later commits touch only documentation, the paper and the numerics scripts. Each handoff states the CI run of its own commit.
 
-Review column: "minor issues @9c87595" means the independent review of commit `9c87595` (handoff 0456) found the paper proof correct and, where applicable, the Lean statement faithful (C0: existence only), with minor presentational issues only; these (scope of formalisation in the abstract and theorem titles, the undamped Lean example for C7, the PW98 caveat in the introduction) were addressed in later commits, which have not yet been re-reviewed. N1 and N2 were reproduced numerically in that review and remain numerical evidence. C12 (handoff 0504) has not yet been reviewed.
+Review column: "minor issues @9c87595" means the independent review of commit `9c87595` (handoff 0456) found the paper proof correct and, where applicable, the Lean statement faithful (C0: existence only), with minor presentational issues only; these (scope of formalisation in the abstract and theorem titles, the undamped Lean example for C7, the PW98 caveat in the introduction) were addressed in later commits, which have not yet been re-reviewed. N1 and N2 were reproduced numerically in that review and remain numerical evidence. "minor issues @9af6c82" (handoff 0504, C12) has the same meaning; the overstated "sharp up to constants" wording and a terse remainder estimate in Step 4(c) were fixed afterwards.
 
 ## Numerics
 
