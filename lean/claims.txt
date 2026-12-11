@@ -1,0 +1,22 @@
+# root: UnitCourant
+# 每行：ClaimID  完整声明名
+C1  UnitCourant.a_shift
+C1  UnitCourant.b_shift
+C1  UnitCourant.a_right
+C1  UnitCourant.b_left
+C1  UnitCourant.ghost_closure
+C1  UnitCourant.density_eq
+C2  UnitCourant.energy_succ
+C2  UnitCourant.energy_succ_le
+C3  UnitCourant.a_period
+C3  UnitCourant.b_period
+C3  UnitCourant.energy_period
+C4  UnitCourant.energy_decay
+C4  UnitCourant.energy_decay_sharp
+C5  UnitCourant.energy_extinct
+C5  UnitCourant.state_zero_of_energy_zero
+C5  UnitCourant.extinction
+C5  UnitCourant.ex_not_extinct_before
+C0  UnitCourant.exists_solution
+C0  UnitCourant.ex_isSolution
+C0  UnitCourant.ex_energy_zero

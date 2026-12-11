@@ -1,0 +1,12 @@
+# CLAIMS
+
+Notation: grid $j=0,\dots,M+1$, $N=M+1$, $\Delta t=h=1/N$; `u n j` $=u^n_j$. `IsSolution M ρ₀ ρ₁ u` = interior leapfrog rule at $1\le j\le M$ for all $n$, left rule $u^{n+2}_0=(1+\rho_0)u^{n+1}_1-\rho_0u^n_0$, right rule $u^{n+2}_{M+1}=(1+\rho_1)u^{n+1}_M-\rho_1u^n_{M+1}$. $a^n_j=u^{n+1}_{j+1}-u^n_j$, $b^n_j=u^{n+1}_j-u^n_{j+1}$, $E^n=\sum_{j=0}^{M}\frac12((a^n_j)^2+(b^n_j)^2)$ (Lean `energy`; the paper's physical energy is $E^n/h$).
+
+| ID | Paper | Statement | Lean declaration(s) | Status | Notes |
+|---|---|---|---|---|---|
+| C0 | Lemma 2.1, Example 5.1 | For all data $u^0,u^1$ the scheme has a solution; an explicit solution with $\rho_0=-1,\rho_1=0,N=2$, $E^0=1$ | `exists_solution`, `ex_isSolution`, `ex_energy_zero` | pending CI | satisfiability of hypotheses |
+| C1 | Lemma 3.1 | $a^{n+1}_j=a^n_{j+1}$ ($j<M$), $b^{n+1}_{j+1}=b^n_j$ ($j<M$), $a^{n+1}_M=\rho_1b^n_M$, $b^{n+1}_0=\rho_0a^n_0$; ghost-point closure gives $\rho(1+k)=1-k$; $a^2+b^2$ equals the midpoint energy density | `a_shift`, `b_shift`, `a_right`, `b_left`, `ghost_closure`, `density_eq` | pending CI | |
+| C2 | Theorem 3.2 | $E^{n+1}=E^n-\frac{1-\rho_1^2}2(b^n_M)^2-\frac{1-\rho_0^2}2(a^n_0)^2$; hence $E^{n+1}\le E^n$ if $|\rho_0|,|\rho_1|\le1$ | `energy_succ`, `energy_succ_le` | pending CI | |
+| C3 | Theorem 3.3 | $a^{n+2N}_j=\rho_0\rho_1a^n_j$, $b^{n+2N}_j=\rho_0\rho_1b^n_j$, $E^{n+2N}=(\rho_0\rho_1)^2E^n$ for all $n$ | `a_period`, `b_period`, `energy_period` | pending CI | no sign condition on $\rho$ needed |
+| C4 | Corollary 3.4 | $|\rho_i|\le1$ ⇒ $E^n\le((\rho_0\rho_1)^2)^{\lfloor n/2N\rfloor}E^0$; equality at $n=2Nq$ | `energy_decay`, `energy_decay_sharp` | pending CI | uniformity in $h$: see paper (time $t=n/N$) |
+| C5 | Theorem 3.5 | $\rho_0\rho_1=0$ ⇒ $E^n=0$ for $n\ge2N$; with $\rho_0=-1$, $u^0_0=u^1_0=0$: $E^n=0$ ⇒ $u^n=u^{n+1}=0$; with $\rho_0=-1,\rho_1=0$: $u^n_j=0$ for all $n\ge 2N$, $0\le j\le N$; sharpness for $N=2$ | `energy_extinct`, `state_zero_of_energy_zero`, `extinction`, `ex_not_extinct_before` | pending CI | |
