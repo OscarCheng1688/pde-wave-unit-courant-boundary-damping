@@ -16,8 +16,8 @@ def step_matrix(N, lam, k):
         if i > 0: L[i, i - 1] = l2
         L[i, i + 1] = l2
         P[i, i] = -1
-    # j = N with ghost u_{N+1} = u_{N-1} - k*lam*(u_N^{n+1} - u_N^{n-1})
-    # (1 + l2*k/lam) u_N^{n+1} = (2-2 l2) u_N + 2 l2 u_{N-1} - (1 - l2*k/lam) u_N^{n-1}
+    # j = N with ghost u_{N+1} = u_{N-1} - (k/lam)*(u_N^{n+1} - u_N^{n-1})  [centred u_x + k u_t = 0]
+    # (1 + lam*k) u_N^{n+1} = (2-2 l2) u_N + 2 l2 u_{N-1} - (1 - lam*k) u_N^{n-1}
     c = l2 * k / lam
     L[N - 1, N - 1] = (2 - 2 * l2) / (1 + c)
     L[N - 1, N - 2] = 2 * l2 / (1 + c)

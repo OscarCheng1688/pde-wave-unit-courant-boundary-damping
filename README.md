@@ -17,7 +17,20 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 
 | Claim | Complete proof in paper | Lean status | Last passing build | Review |
 |---|---|---|---|---|
-| C0–C5 | in progress | pending first CI run | – | not yet reviewed |
+| C0 (existence, explicit example) | yes (Lemma 2.1, Example 5.1) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
+| C1 (transport/reflection, ghost closure) | yes (Lemma 3.1, §2) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
+| C2 (dissipation identity) | yes (Theorem 3.2) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
+| C3 ($E^{n+2N}=(\rho_0\rho_1)^2E^n$) | yes (Theorem 3.3) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
+| C4 (uniform decay, exact rate) | yes (Corollary 3.4) | formalized (grid-index form; physical-time form is paper-only) | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
+| C5 (finite-time extinction) | yes (Theorem 3.5) | formalized | [run 48818045440](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48818045440) | not yet reviewed |
+| C6 (continuous law) | yes (Proposition 3.6) | paper-only | – | not yet reviewed |
+| N1 ($\lambda<1$ rates) | no – numerical evidence and conjecture only | – | – | – |
+
+The linked run built commit `2ac0917`; later commits touch only documentation, the paper and the numerics scripts unless a newer run is linked here.
+
+## Numerics
+
+`numerics/decay_rates.py` (numpy) prints the spectral decay rates of the scheme for Courant numbers 1, 0.9, 0.5; output in `numerics/decay_rates_k0.5.txt`. Exploratory only.
 
 ## Reproduce the Lean build
 
