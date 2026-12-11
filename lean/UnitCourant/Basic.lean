@@ -311,6 +311,24 @@ theorem extinction (hu : IsSolution M (-1) 0 u) (h0 : u 0 0 = 0) (h1 : u 1 0 = 0
   have hE : energy M u n = 0 := energy_extinct hu (by norm_num) n hn
   exact (state_zero_of_energy_zero hu h0 h1 hE j hj).1
 
+/-- **C5(c), exact value one step before extinction.** Dirichlet at `x = 0`, `ρ₁ = 0`:
+`u^{2N-1}_N = u^1_N - u^0_{N-1}` (= `a^0_{N-1}`), with `N = M + 1`. -/
+theorem extinction_last (hu : IsSolution M (-1) 0 u) (h0 : u 0 0 = 0) (h1 : u 1 0 = 0) :
+    u (2 * M + 1) (M + 1) = u 1 (M + 1) - u 0 M := by
+  have e1 : a u M 0 = a u 0 M := by simpa using a_shift_iter hu M 0 0 (by omega)
+  have e2 : b u (M + 1) 0 = -a u M 0 := by rw [b_left hu M]; ring
+  have e3 : b u (2 * M + 1) M = b u (M + 1) 0 := by
+    have h := b_shift_iter hu M (M + 1) 0 (by omega)
+    rw [show M + 1 + M = 2 * M + 1 by omega, zero_add] at h
+    exact h
+  have e4 : u (2 * M + 1 + 1) M = 0 :=
+    extinction hu h0 h1 (2 * M + 1 + 1) (by omega) M (by omega)
+  have key : b u (2 * M + 1) M = -a u 0 M := by rw [e3, e2, e1]
+  have hb : b u (2 * M + 1) M = u (2 * M + 1 + 1) M - u (2 * M + 1) (M + 1) := rfl
+  have ha : a u 0 M = u 1 (M + 1) - u 0 M := rfl
+  rw [hb, ha, e4] at key
+  linarith
+
 end Energy
 
 section Existence
@@ -352,6 +370,22 @@ theorem exists_solution (M : ℕ) (ρ₀ ρ₁ : ℝ) (f g : ℕ → ℝ) :
     ∃ u, IsSolution M ρ₀ ρ₁ u ∧ u 0 = f ∧ u 1 = g :=
   ⟨solve M ρ₀ ρ₁ f g, solve_isSolution M ρ₀ ρ₁ f g, rfl, rfl⟩
 
+/-- **C5(c), sharpness for every `N`.** For every `M` there is a solution with Dirichlet data
+at `x = 0` and `ρ₁ = 0` that is still nonzero at time level `2N - 1 = 2M + 1`; so the extinction
+time `2N` of `extinction` cannot be decreased for any `N = M + 1`. -/
+theorem extinction_sharp (M : ℕ) :
+    ∃ u, IsSolution M (-1) 0 u ∧ u 0 0 = 0 ∧ u 1 0 = 0 ∧ u (2 * M + 1) (M + 1) = 1 := by
+  obtain ⟨u, hu, hf, hg⟩ :=
+    exists_solution M (-1) 0 (fun _ => 0) (fun j => if j = M + 1 then 1 else 0)
+  have h0 : u 0 0 = 0 := by simp [hf]
+  have h1 : u 1 0 = 0 := by
+    rw [hg]
+    show (if (0 : ℕ) = M + 1 then (1 : ℝ) else 0) = 0
+    rw [if_neg (show ¬((0 : ℕ) = M + 1) by omega)]
+  refine ⟨u, hu, h0, h1, ?_⟩
+  rw [extinction_last hu h0 h1, hf, hg]
+  simp
+
 end Existence
 
 section Example
@@ -374,7 +408,8 @@ theorem ex_isSolution : IsSolution 1 (-1) 0 ex where
     simp only [ex]
     split_ifs <;> first | (exfalso; omega) | norm_num
 
-theorem ex_energy_zero : energy 1 ex 0 = 1 := by
+/-- The initial energy of `ex` is `1`. -/
+theorem ex_energy_initial : energy 1 ex 0 = 1 := by
   norm_num [energy, a, b, ex, Finset.sum_range_succ]
 
 /-- The extinction time `2N` in `extinction` is sharp: here `N = 2` and `u^3 ≠ 0`. -/
@@ -384,7 +419,7 @@ theorem ex_not_extinct_before : ex 3 2 ≠ 0 := by
 /-- The hypotheses of `extinction` are satisfiable with nonzero initial energy. -/
 example : IsSolution 1 (-1) 0 ex ∧ ex 0 0 = 0 ∧ ex 1 0 = 0 ∧ energy 1 ex 0 ≠ 0 := by
   refine ⟨ex_isSolution, by norm_num [ex], by norm_num [ex], ?_⟩
-  rw [ex_energy_zero]
+  rw [ex_energy_initial]
   norm_num
 
 end Example
