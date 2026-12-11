@@ -36,6 +36,7 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 | C12 (uniformly in $\lambda\uparrow1$: rate $\pi^2h^2/(4k(1-\lambda^2))+O(h^3/(1-\lambda^2)^{3/2})$; no uniform decay if $N^2(1-\lambda)\to\infty$) | yes (Theorem 5.6) | paper-only | – | minor issues @9af6c82 (correct; wording and Step 4(c) detail fixed since) |
 | N1 (mode of C8 is the slowest) | no – numerical evidence and conjecture only | – | – | – |
 | N2 (uniform decay iff $1-\lambda=O(h^2)$) | no – numerical evidence only (proved: 'if' with a small constant, C11; failure when $N^2(1-\lambda)\to\infty$, C12) | – | – | – |
+| N3 (crossover rate = boundary-damped Klein–Gordon rate, mass² 8β) | no – conjecture with numerical evidence; only the sign-flip identity is verified in the text | – | – | – |
 
 The linked run built commit `0eb0f7e`, the last commit that changes `lean/`; later commits touch only documentation, the paper and the numerics scripts. Each handoff states the CI run of its own commit.
 
