@@ -1,0 +1,16 @@
+beta=  0.0 N=  20 lam=1.000000 rate=0.549306
+beta=  0.0 N=  40 lam=1.000000 rate=0.549306
+beta=  0.0 N=  80 lam=1.000000 rate=0.549306
+beta=  0.0 N= 160 lam=1.000000 rate=0.549306
+beta=  1.0 N=  20 lam=0.997500 rate=0.508399
+beta=  1.0 N=  40 lam=0.999375 rate=0.508469
+beta=  1.0 N=  80 lam=0.999844 rate=0.508486
+beta=  1.0 N= 160 lam=0.999961 rate=0.508491
+beta= 10.0 N=  20 lam=0.975000 rate=0.222849
+beta= 10.0 N=  40 lam=0.993750 rate=0.220827
+beta= 10.0 N=  80 lam=0.998437 rate=0.220324
+beta= 10.0 N= 160 lam=0.999609 rate=0.220199
+1-lam=h  N=  20 rate=0.121699  pred pi^2h^2/(4k(1-lam^2))=0.126533
+1-lam=h  N=  40 rate=0.061445  pred pi^2h^2/(4k(1-lam^2))=0.062466
+1-lam=h  N=  80 rate=0.030798  pred pi^2h^2/(4k(1-lam^2))=0.031036
+1-lam=h  N= 160 rate=0.015412  pred pi^2h^2/(4k(1-lam^2))=0.015470

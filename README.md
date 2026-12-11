@@ -1,6 +1,6 @@
 This repository was generated automatically by an AI research assistant. Its claims are under independent review and have not been peer reviewed.
 
-# Leapfrog at Courant number one for the boundary-damped string
+# The leapfrog scheme for the boundary-damped string: exact uniform decay at Courant number one, and its failure otherwise
 
 **Problem.** The 1D wave equation $u_{tt}=u_{xx}$ on $(0,1)$ with boundary damping $\mp u_x + k\,u_t = 0$ (or Dirichlet) at each end, discretised by the centred (leapfrog) finite-difference scheme with $\Delta t = h = 1/N$ (Courant number one) and a centred ghost-point closure at the damped ends. With $\rho = (1-k)/(1+k)$ the boundary rule is $u_B^{n+1} = (1+\rho)u_{B'}^n - \rho u_B^{n-1}$.
 
@@ -19,24 +19,25 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 
 | Claim | Complete proof in paper | Lean status | Last passing build | Review |
 |---|---|---|---|---|
-| C0 (existence, explicit example) | yes (Lemma 2.1, Example 6.1) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
-| C1 (transport/reflection, ghost closure) | yes (Lemma 3.1, §2) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
-| C2 (dissipation identity) | yes (Theorem 3.2) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
-| C3 ($E^{n+2N}=(\rho_0\rho_1)^2E^n$) | yes (Theorem 3.3) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
-| C4 (uniform decay, exact rate) | yes (Corollary 3.4) | formalized (grid-index form; physical-time form is paper-only) | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
-| C5 (finite-time extinction) | yes (Theorem 3.5) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
+| C0 (existence, explicit example) | yes (Lemma 2.1, Example 6.1) | formalized | [run 48821214476](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48821214476) | not yet reviewed |
+| C1 (transport/reflection, ghost closure) | yes (Lemma 3.1, §2) | formalized | [run 48821214476](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48821214476) | not yet reviewed |
+| C2 (dissipation identity) | yes (Theorem 3.2) | formalized | [run 48821214476](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48821214476) | not yet reviewed |
+| C3 ($E^{n+2N}=(\rho_0\rho_1)^2E^n$) | yes (Theorem 3.3) | formalized | [run 48821214476](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48821214476) | not yet reviewed |
+| C4 (uniform decay, exact rate) | yes (Corollary 3.4) | formalized (grid-index form; physical-time form is paper-only) | [run 48821214476](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48821214476) | not yet reviewed |
+| C5 (finite-time extinction) | yes (Theorem 3.5) | formalized | [run 48821214476](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48821214476) | not yet reviewed |
 | C6 (continuous law) | yes (Proposition 3.6) | paper-only | – | not yet reviewed |
-| C7 (separated solutions, any Courant number) | yes (Lemma 5.1) | formalized | [run 48819712380](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48819712380) | not yet reviewed |
+| C7 (separated solutions, any Courant number) | yes (Lemma 5.1) | formalized | [run 48821214476](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48821214476) | not yet reviewed |
 | C8 (Courant number $<1$: decay rate $\le \pi^2h^2/(4k(1-\lambda^2))+O(h^3)$, no uniform decay) | yes (Theorem 5.2) | paper-only (algebraic step = C7) | – | not yet reviewed |
-| C9 (separated solutions, one-sided closure) | yes (Lemma 5.4) | pending CI | – | not yet reviewed |
+| C9 (separated solutions, one-sided closure) | yes (Lemma 5.4) | formalized | [run 48821214476](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/48821214476) | not yet reviewed |
 | C10 (one-sided closure at Courant number one: rate $k\pi^2h^2/(4(1+k)^2)+O(h^3)$) | yes (Theorem 5.5) | paper-only (algebraic step = C9) | – | not yet reviewed |
 | N1 (mode of C8 is the slowest; $O(h^4)$ error) | no – numerical evidence and conjecture only | – | – | – |
+| N2 (uniform decay iff $1-\lambda=O(h^2)$) | no – numerical evidence only | – | – | – |
 
-The linked run built commit `10d9af1`; later commits touch only documentation, the paper and the numerics scripts unless a newer run is linked here.
+The linked run built commit `dbec68d`; later commits touch only documentation, the paper and the numerics scripts unless a newer run is linked here.
 
 ## Numerics
 
-`numerics/decay_rates.py` (numpy) prints the spectral decay rates of the scheme for Courant numbers 1, 0.9, 0.5; output in `numerics/decay_rates_k0.5.txt`; `numerics/closures.py` compares boundary closures at Courant number one (output `numerics/closures_k0.5.txt`). Exploratory only.
+`numerics/decay_rates.py` (numpy) prints the spectral decay rates of the scheme for Courant numbers 1, 0.9, 0.5; output in `numerics/decay_rates_k0.5.txt`; `numerics/closures.py` compares boundary closures at Courant number one (output `numerics/closures_k0.5.txt`); `numerics/crossover.py` explores $\lambda=1-\beta h^2$ and $\lambda=1-h$ (output `numerics/crossover_k0.5.txt`). Exploratory only.
 
 ## Reproduce the Lean build
 
