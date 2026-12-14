@@ -42,7 +42,7 @@ structure IsSolutionLR (M : ℕ) (lam k : ℝ) (u : ℕ → ℕ → ℝ) : Prop 
         - (1 - lam * k) * u n (M + 1)
 
 /-- The energy `𝓔^{n+1/2}` between time levels `n` and `n + 1`. -/
-def energyL (M : ℕ) (lam : ℝ) (u : ℕ → ℕ → ℝ) (n : ℕ) : ℝ :=
+noncomputable def energyL (M : ℕ) (lam : ℝ) (u : ℕ → ℕ → ℝ) (n : ℕ) : ℝ :=
   (∑ j ∈ range M, (u (n + 1) (j + 1) - u n (j + 1)) ^ 2)
     + (u (n + 1) (M + 1) - u n (M + 1)) ^ 2 / 2
     + lam ^ 2 * ∑ j ∈ range (M + 1), (u n (j + 1) - u n j) * (u (n + 1) (j + 1) - u (n + 1) j)
