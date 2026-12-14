@@ -231,4 +231,19 @@ theorem exL_isSolution : IsSolutionLR 0 (1 / 2) 2 exL ∧ exL 0 1 ≠ 0 := by
     ring
   · simp [exL]
 
+/-- A second example with an interior point: `M = 1` (`N = 2`), `lam = 1/2`, `k = 7/6`,
+`u^n_j = j² (1/2)^n` (a separated solution `z^n φ_j` with `z = 1/2`, `φ = (0, 1, 4)`). -/
+noncomputable def exL2 (n j : ℕ) : ℝ := (j : ℝ) ^ 2 * (1 / 2 : ℝ) ^ n
+
+theorem exL2_isSolution : IsSolutionLR 1 (1 / 2) (7 / 6) exL2 ∧ exL2 0 2 ≠ 0 := by
+  refine ⟨⟨fun n => by simp [exL2], fun n j hj => ?_, fun n => ?_⟩, ?_⟩
+  · obtain rfl : j = 0 := by omega
+    simp only [exL2]
+    push_cast
+    ring
+  · simp only [exL2]
+    push_cast
+    ring
+  · norm_num [exL2]
+
 end UnitCourant
