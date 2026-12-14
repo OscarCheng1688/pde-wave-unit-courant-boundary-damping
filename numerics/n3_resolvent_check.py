@@ -1,9 +1,11 @@
 """Exploratory numerical evidence (not proof) for condition (ii) of Corollary 5.15:
 Delta t * max_{|w|=1} ||(w - A_h)^{-1}|| in the energy norm of Lemma 5.11(a), along lambda = 1 - beta h^2.
-The maximum is sampled at the arguments of all eigenvalues of A_h and at 1500 equispaced points.
+The maximum is sampled at the arguments of all eigenvalues of A_h and at 1500 equispaced points,
+then refined by a bounded scalar maximisation (scipy) around the best sample; the result is still a lower bound for the true maximum.
 Reuses step_matrix and gram from n3_norm_check.py (same directory)."""
 import os
 import numpy as np
+from scipy.optimize import minimize_scalar
 
 here = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(here, "n3_norm_check.py")).read().split("def main():")[0]
@@ -26,4 +28,8 @@ for beta in [1.0, 10.0]:
             smin = np.linalg.svd(np.exp(1j*a)*I - B, compute_uv=False)[-1]
             if 1/smin > best:
                 best, ab = 1/smin, a
-        print(f"  N={N:4d} {dt*best:.4f} {ab:+.4f}")
+        res = lambda a: -1/np.linalg.svd(np.exp(1j*a)*I - B, compute_uv=False)[-1]
+        opt = minimize_scalar(res, bounds=(ab - 0.02, ab + 0.02), method='bounded', options={'xatol': 1e-10})
+        if -opt.fun > best:
+            best, ab = -opt.fun, opt.x
+        print(f"  N={N:4d} {dt*best:.4f} {ab:+.5f}")
