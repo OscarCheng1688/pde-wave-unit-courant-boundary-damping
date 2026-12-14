@@ -508,7 +508,7 @@ In particular, along $\lambda=1-\beta h^2$ the weak form of Conjecture N3 (some 
 $\|A_h\|_{\mathcal E}\le1$ by Lemma~\ref{lem:charfn}(a). If $\rho(A_h)<1$, Lemma~\ref{lem:dgp} with $\tau=\Delta t\le1$ gives (ii)$\Rightarrow$(i) and (i)$\Rightarrow$(ii). If (ii) holds then $\rho(A_h)<1$, since $\|(w-A_h)^{-1}\|\ge1/\operatorname{dist}(w,\operatorname{spec}A_h)$; if (i) holds then $\rho(A_h)\le e^{-\omega\Delta t}<1$. (Along $\lambda=1-\beta h^2$, $\rho(A_h)<1$ for every $h$ by Step~7 of the proof of Theorem~\ref{thm:kglim}.)
 \end{proof}
 
-Numerically (\texttt{numerics/n3\_resolvent\_check.py}, $k=0.5$; $w$ ranging over the arguments of all eigenvalues of $A_h$ and $1500$ equispaced points of the unit circle) the quantity $\Delta t\max_{w}\|(w-A_h)^{-1}\|_{\mathcal E}$ along $\lambda=1-\beta h^2$ equals $2.367$, $2.357$, $2.352$, $2.349$ for $\beta=1$ and $5.642$, $5.681$, $5.689$, $5.690$ for $\beta=10$, for $N=20,40,80,160$. This is numerical evidence for (ii), not a proof; the maximum over the circle is only sampled.
+Numerically (\texttt{numerics/n3\_resolvent\_check.py}, $k=0.5$; $w$ sampled at the arguments of all eigenvalues of $A_h$ and at $1500$ equispaced points of the unit circle, then refined by a local maximisation around the best sample) the quantity $\Delta t\max_{w}\|(w-A_h)^{-1}\|_{\mathcal E}$ along $\lambda=1-\beta h^2$ is at least $2.369$, $2.359$, $2.354$, $2.349$ for $\beta=1$ and $5.649$, $5.687$, $5.694$, $5.695$ for $\beta=10$, for $N=20,40,80,160$; these computed values are lower bounds for the true maxima. The maximum is attained near the slowest Klein--Gordon eigenvalues ($w$ near $-1$). This is numerical evidence for (ii), not a proof.
 
 
 
