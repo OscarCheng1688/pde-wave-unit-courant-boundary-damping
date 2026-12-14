@@ -32,3 +32,4 @@ C14a UnitCourant.energyL_succ
 C14a UnitCourant.energyL_succ_le
 C14a UnitCourant.energyL_lower
 C14a UnitCourant.exL_isSolution
+C14a UnitCourant.energyL_definite

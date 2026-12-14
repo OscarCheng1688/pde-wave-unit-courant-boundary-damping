@@ -23,7 +23,8 @@ With `‖p‖_w² = ∑_{j=1}^{N-1} p_j² + p_N² / 2` and
 * `energyL_succ`:  `𝓔^{n+3/2} = 𝓔^{n+1/2} - (lam k / 2) (u^{n+2}_N - u^n_N)²`;
 * `energyL_lower`: `𝓔^{n+1/2} ≥ (1 - lam²) ‖u^{n+1} - u^n‖_w² + (lam² / 4) a(s, s)`,
   `s = u^n + u^{n+1}` (no restriction on `lam` is needed for this inequality);
-* `energyL_succ_le`: the energy is non-increasing if `lam ≥ 0`, `k ≥ 0`.
+* `energyL_succ_le`: the energy is non-increasing if `lam ≥ 0`, `k ≥ 0`;
+* `energyL_definite`: for `0 < lam < 1` the energy vanishes (is `≤ 0`) only for the zero state.
 -/
 
 namespace UnitCourant
@@ -156,6 +157,67 @@ theorem energyL_lower (M : ℕ) (lam : ℝ) (u : ℕ → ℕ → ℝ) (n : ℕ)
   unfold energyL
   rw [hA]
   nlinarith [hprod]
+
+/-- **C14a (definiteness).** For `0 < lam < 1` and Dirichlet values at `j = 0`, `𝓔^{n+1/2} ≤ 0`
+forces `u^n_j = u^{n+1}_j = 0` for `0 ≤ j ≤ N`: the energy is a positive definite form. -/
+theorem energyL_definite {M : ℕ} {lam : ℝ} {u : ℕ → ℕ → ℝ} {n : ℕ} (hl0 : 0 < lam)
+    (hl1 : lam < 1) (h0 : u n 0 = 0) (h1 : u (n + 1) 0 = 0) (hE : energyL M lam u n ≤ 0) :
+    ∀ j, j ≤ M + 1 → u n j = 0 ∧ u (n + 1) j = 0 := by
+  have hlow := energyL_lower M lam u n h0 h1
+  have hA0 : 0 ≤ ∑ j ∈ range M, (u (n + 1) (j + 1) - u n (j + 1)) ^ 2 :=
+    sum_nonneg fun j _ => sq_nonneg _
+  have hB0 : 0 ≤ (u (n + 1) (M + 1) - u n (M + 1)) ^ 2 := sq_nonneg _
+  have hS0 : 0 ≤ ∑ j ∈ range (M + 1),
+      ((u n (j + 1) + u (n + 1) (j + 1)) - (u n j + u (n + 1) j)) ^ 2 :=
+    sum_nonneg fun j _ => sq_nonneg _
+  set A := ∑ j ∈ range M, (u (n + 1) (j + 1) - u n (j + 1)) ^ 2 with hAdef
+  set B := (u (n + 1) (M + 1) - u n (M + 1)) ^ 2 with hBdef
+  set S := ∑ j ∈ range (M + 1),
+      ((u n (j + 1) + u (n + 1) (j + 1)) - (u n j + u (n + 1) j)) ^ 2 with hSdef
+  have hc1 : 0 < 1 - lam ^ 2 := by nlinarith
+  have hc2 : 0 < lam ^ 2 / 4 := by have := pow_pos hl0 2; linarith
+  have hAB0 : 0 ≤ A + B / 2 := by linarith
+  have hX : (1 - lam ^ 2) * (A + B / 2) ≤ 0 := by linarith [mul_nonneg hc2.le hS0]
+  have hX' : A + B / 2 ≤ 0 := by
+    by_contra hc
+    push_neg at hc
+    have := mul_pos hc1 hc
+    linarith
+  have hSle : lam ^ 2 / 4 * S ≤ 0 := by linarith [mul_nonneg hc1.le hAB0]
+  have hS' : S ≤ 0 := by
+    by_contra hc
+    push_neg at hc
+    have := mul_pos hc2 hc
+    linarith
+  have hAz : A = 0 := le_antisymm (by linarith) hA0
+  have hBz : B = 0 := le_antisymm (by linarith) hB0
+  have hSz : S = 0 := le_antisymm hS' hS0
+  rw [hAdef] at hAz
+  rw [hBdef] at hBz
+  rw [hSdef] at hSz
+  have hnnA : ∀ j ∈ range M, 0 ≤ (u (n + 1) (j + 1) - u n (j + 1)) ^ 2 :=
+    fun j _ => sq_nonneg _
+  have hnnS : ∀ j ∈ range (M + 1),
+      0 ≤ ((u n (j + 1) + u (n + 1) (j + 1)) - (u n j + u (n + 1) j)) ^ 2 :=
+    fun j _ => sq_nonneg _
+  have hpA := (sum_eq_zero_iff_of_nonneg hnnA).mp hAz
+  have hpS := (sum_eq_zero_iff_of_nonneg hnnS).mp hSz
+  have hlast : u (n + 1) (M + 1) - u n (M + 1) = 0 := (pow_eq_zero_iff two_ne_zero).mp hBz
+  intro j
+  induction j with
+  | zero => intro _; exact ⟨h0, h1⟩
+  | succ j ih =>
+    intro hj
+    obtain ⟨ih0, ih1⟩ := ih (by omega)
+    have hs : (u n (j + 1) + u (n + 1) (j + 1)) - (u n j + u (n + 1) j) = 0 :=
+      (pow_eq_zero_iff two_ne_zero).mp (hpS j (mem_range.mpr (by omega)))
+    have hp : u (n + 1) (j + 1) - u n (j + 1) = 0 := by
+      rcases Nat.lt_or_ge j M with hjM | hjM
+      · exact (pow_eq_zero_iff two_ne_zero).mp (hpA j (mem_range.mpr hjM))
+      · have hjM' : j = M := by omega
+        rw [hjM']
+        exact hlast
+    constructor <;> linarith
 
 /-- The grid function of the example: `u^n_j = j (3/4)^n` (only `j = 0, 1` are used). -/
 noncomputable def exL (n j : ℕ) : ℝ := (j : ℝ) * (3 / 4 : ℝ) ^ n
