@@ -34,3 +34,7 @@ C14a UnitCourant.energyL_lower
 C14a UnitCourant.exL_isSolution
 C14a UnitCourant.energyL_definite
 C14a UnitCourant.exL2_isSolution
+C16a UnitCourant.energy_sbp
+C16a UnitCourant.rellich_identity
+C16a UnitCourant.flip_identity
+C16a UnitCourant.weighted_sbp
