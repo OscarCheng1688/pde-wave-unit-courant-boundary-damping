@@ -1,0 +1,10 @@
+N=9 beta=1.0 k=0.5 alpha=0.4: max error 1.1e-13
+N=16 beta=10.0 k=2.0 alpha=2.9: max error 5.7e-14
+N=31 beta=3.0 k=1.0 alpha=-1.2: max error 4.3e-14
+N=40 beta=0.5 k=0.3 alpha=3.1: max error 1.2e-10
+worst (relative where large) error: 1.2e-10
+k=0.5: Delta t * max over 2000 points of |w|=1 of ||(w-A_h)^{-1}||_E (lower bound for the max)
+  beta=1.0, lambda=1-0.5*beta*h^2: N=20: 2.244, N=40: 2.233, N=80: 2.228
+  beta=1.0, lambda=1-1.0*beta*h^2: N=20: 2.369, N=40: 2.359, N=80: 2.354
+  beta=10.0, lambda=1-0.5*beta*h^2: N=20: 3.714, N=40: 3.718, N=80: 3.673
+  beta=10.0, lambda=1-1.0*beta*h^2: N=20: 5.645, N=40: 5.639, N=80: 5.641
