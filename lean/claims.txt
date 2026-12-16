@@ -38,3 +38,7 @@ C16a UnitCourant.energy_sbp
 C16a UnitCourant.rellich_identity
 C16a UnitCourant.flip_identity
 C16a UnitCourant.weighted_sbp
+C14b UnitCourant.charfn_iff
+C14b UnitCourant.charB_eq
+C14b UnitCourant.phiSeq_eq_U
+C14b UnitCourant.charfn_example
