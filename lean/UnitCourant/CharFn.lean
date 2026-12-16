@@ -116,7 +116,7 @@ theorem charfn_iff (M : ℕ) (lam k : ℝ) (hlam : lam ≠ 0) (z c : ℂ) (hz : 
     have hrec : ∀ j, j < M → φ (j + 1 + 1) = 2 * c * φ (j + 1) - φ j := by
       intro j hj
       have hI := hsol.interior 0 j hj
-      dsimp only at hI
+      try dsimp only at hI
       have hT : (lam : ℂ) ^ 2 * z * (φ (j + 1 + 1) - 2 * c * φ (j + 1) + φ j) = 0 := by
         linear_combination φ (j + 1) * hc - hI
       have h' := (mul_eq_zero.mp hT).resolve_left hl2
@@ -143,7 +143,7 @@ theorem charfn_iff (M : ℕ) (lam k : ℝ) (hlam : lam ≠ 0) (z c : ℂ) (hz : 
       · have hj : j0 = M + 1 := by omega
         rw [hj, (hind M le_rfl).2, h1, zero_mul]
     have hB := hsol.boundary 0
-    dsimp only at hB
+    try dsimp only at hB
     have hbd : 2 * (lam : ℂ) ^ 2 * z * (c * φ (M + 1) - φ M)
         + (lam : ℂ) * k * (z ^ 2 - 1) * φ (M + 1) = 0 := by
       linear_combination hB - φ (M + 1) * hc
@@ -157,14 +157,14 @@ theorem charfn_iff (M : ℕ) (lam k : ℝ) (hlam : lam ≠ 0) (z c : ℂ) (hz : 
     refine ⟨phiSeq c, ⟨1, by omega, by rw [phiSeq_one]; exact one_ne_zero⟩, ?_⟩
     refine ⟨?_, ?_, ?_⟩
     · intro n
-      dsimp only
+      try dsimp only
       rw [phiSeq_zero, mul_zero]
     · intro n j _
-      dsimp only
+      try dsimp only
       linear_combination (z ^ n * phiSeq c (j + 1)) * hc
         + (-(lam : ℂ) ^ 2 * z ^ (n + 1)) * phiSeq_succ_succ c j
     · intro n
-      dsimp only
+      try dsimp only
       unfold charB at hB
       linear_combination (z ^ n * phiSeq c (M + 1)) * hc + z ^ n * hB
 
