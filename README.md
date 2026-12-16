@@ -18,6 +18,7 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 - C13/C14: along $\lambda=1-\beta h^2$ the spectral decay rate converges to the slowest decay rate $r_{KG}(\beta,k)$ of a boundary-damped Klein–Gordon equation with mass² $8\beta$ (sawtooth modes).
 - C16/C17 (paper proofs; reviewed as correct in the review of handoff 0644; the explicit $\beta$-dependence of the constants was added later and is not yet reviewed): for every fixed $\beta$, the resolvent bound $\Delta t\|(w-A_h)^{-1}\|_{\mathcal E}\le K(\beta,k)=C_k(1+\beta)^2$ holds on the unit circle for all $\lambda\in[1-\beta h^2,1)$ and $N\ge\max\{2,\lceil20\beta\rceil\}$; hence $\|A_h^n\|_{\mathcal E}\le 2e^{-\omega t_n}$ with $\omega>0$ independent of $h$. With C12: for $\lambda\to1$, decay is uniform in $h$ (energy norm) iff $N^2(1-\lambda)$ stays bounded. The optimal uniform rate in norm (conjecturally $r_{KG}$, N3) is open.
 - C19 (paper proof, not yet independently reviewed): for $\beta\ge\max\{130,1250/k^2\}$ the slowest Klein–Gordon rate satisfies $r_{KG}(\beta,k)\le1.26/(k\beta)$ (leading term $\pi^2/(8k\beta)$); hence the constant $K$ in C16 must grow at least like $0.79\,k\beta$.
+- C20 (paper proof, not yet independently reviewed): every rate $\omega<1/K$ is an $h$-uniform decay rate in the energy norm (perturbation off the unit circle + C18).
 - C9/C10: at Courant number one the exactness depends on the centred ghost-point closure; the first-order one-sided closure has decay rate $k\pi^2h^2/(4(1+k)^2)+O(h^3)$.
 
 ## Status
@@ -47,6 +48,7 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 | C17 (uniform exponential decay iff $N^2(1-\lambda)$ bounded, for $\lambda\to1$; some rate, not the optimal one) | yes (Corollary 5.17) | paper-only | – | correct (review of `5a2ab2f`, handoff 0644; minor wording issues fixed afterwards) |
 | C18 (standard lemma: rate $\omega$ from a resolvent bound on $|w|=e^{-\omega\tau}$; reduces the optimal-rate part of N3) | yes (Lemma 5.19) | paper-only | – | correct (review of `5a2ab2f`, handoff 0644; minor wording issues fixed afterwards) |
 | C19 (slow Klein–Gordon modes for large $\beta$: $r_{KG}\le1.26/(k\beta)$; resolvent constant $\ge0.79k\beta$) | yes (Proposition 5.21) | paper-only (numerical check `numerics/kg_large_beta.py`) | – | not yet reviewed |
+| C20 (uniform decay in the energy norm at every rate $\omega<1/K$, $K$ the constant of C16) | yes (Corollary 5.23) | paper-only | – | not yet reviewed |
 | N1 (mode of C8 is the slowest) | no – numerical evidence and conjecture only | – | – | – |
 | N2 (uniform decay iff $1-\lambda=O(h^2)$) | numerical evidence; now proved in the energy norm for $\lambda\to1$ as C17 (with C12) | – | – | – |
 | N3 (crossover: uniform-in-$h$ bound on $\|A_h^n\|$ with the Klein–Gordon rate) | no – conjecture; its spectral part is proved as C13 + C14, and a uniform bound with some (non-optimal) rate as C17 | – | – | – |
