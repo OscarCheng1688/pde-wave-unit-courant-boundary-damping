@@ -50,3 +50,4 @@ C21a UnitCourant.cyclic_perturb_resolvent
 C21a UnitCourant.cyclic_perturb_example
 C22a UnitCourant.norm_pow_le_of_perturb_sharp
 C22a UnitCourant.norm_pow_le_of_perturb_sharp_example
+C14b UnitCourant.charfn_example_not_eigen

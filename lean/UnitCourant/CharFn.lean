@@ -182,4 +182,19 @@ theorem charfn_example :
   rw [Complex.ofReal_zero, phiSeq_zero]
   ring
 
+/-- An instance in the paper's parameter range (`N = 1`, `lam = 1/2`, `k = 1`): `z = 2`, with
+`c = c(2) = 2`, admits no nonzero separated solution, because `charB = 7/2 ≠ 0`.  So the
+right-hand side of `charfn_iff` can be false, and the equivalence is not trivial. -/
+theorem charfn_example_not_eigen :
+    ¬ ∃ φ : ℕ → ℂ, (∃ j, j ≤ 0 + 1 ∧ φ j ≠ 0) ∧
+      IsSolutionL 0 (1 / 2) 1 (fun n j => (2 : ℂ) ^ n * φ j) := by
+  have hc : (2 : ℂ) ^ 2 + 1
+      = (2 - 2 * (((1 / 2 : ℝ)) : ℂ) ^ 2 + 2 * (((1 / 2 : ℝ)) : ℂ) ^ 2 * 2) * 2 := by
+    push_cast
+    norm_num
+  rw [charfn_iff 0 (1 / 2) 1 (by norm_num) 2 2 two_ne_zero hc]
+  simp only [charB, zero_add, phiSeq_one, phiSeq_zero]
+  push_cast
+  norm_num
+
 end UnitCourant
