@@ -102,4 +102,45 @@ example : ∀ n : ℕ, ‖((3 : ℝ) / 5) ^ n‖ ≤ ((1 + 1 / 2) / 2) ^ (n / 1)
     (by rw [pow_one, Real.norm_eq_abs, abs_le]; constructor <;> norm_num)
     (by norm_num)
 
+/-- Sharp form of steps (iii)–(iv) (used for Corollary 5.25, C22): without any smallness
+assumption, `‖B ^ p‖ ≤ q := r + ((1 + κ) ^ p - 1)` and
+`‖B ^ n‖ ≤ q ^ ⌊n / p⌋ (1 + κ) ^ (n mod p)`; this gives decay when `q < 1`. -/
+theorem norm_pow_le_of_perturb_sharp {A B : R} {κ r : ℝ} {p : ℕ} (hκ : 0 ≤ κ) (hA : ‖A‖ ≤ 1)
+    (hBA : ‖B - A‖ ≤ κ) (hAp : ‖A ^ p‖ ≤ r) (n : ℕ) :
+    ‖B ^ n‖ ≤ (r + ((1 + κ) ^ p - 1)) ^ (n / p) * (1 + κ) ^ (n % p) := by
+  have hq : ‖B ^ p‖ ≤ r + ((1 + κ) ^ p - 1) := by
+    calc ‖B ^ p‖ = ‖(B ^ p - A ^ p) + A ^ p‖ := by rw [sub_add_cancel]
+      _ ≤ ‖B ^ p - A ^ p‖ + ‖A ^ p‖ := norm_add_le _ _
+      _ ≤ ((1 + κ) ^ p - 1) + r := add_le_add (norm_pow_sub_pow_le hκ hA hBA p).1 hAp
+      _ = r + ((1 + κ) ^ p - 1) := add_comm _ _
+  have hq0 : 0 ≤ r + ((1 + κ) ^ p - 1) := le_trans (norm_nonneg _) hq
+  have hpow : ∀ k : ℕ, ‖(B ^ p) ^ k‖ ≤ (r + ((1 + κ) ^ p - 1)) ^ k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      calc ‖(B ^ p) ^ (k + 1)‖ = ‖(B ^ p) ^ k * B ^ p‖ := by rw [pow_succ]
+        _ ≤ ‖(B ^ p) ^ k‖ * ‖B ^ p‖ := norm_mul_le _ _
+        _ ≤ (r + ((1 + κ) ^ p - 1)) ^ k * (r + ((1 + κ) ^ p - 1)) :=
+            mul_le_mul ih hq (norm_nonneg _) (pow_nonneg hq0 k)
+        _ = (r + ((1 + κ) ^ p - 1)) ^ (k + 1) := (pow_succ _ k).symm
+  have hn : B ^ n = (B ^ p) ^ (n / p) * B ^ (n % p) := by
+    rw [← pow_mul, ← pow_add, Nat.div_add_mod]
+  rw [hn]
+  calc ‖(B ^ p) ^ (n / p) * B ^ (n % p)‖ ≤ ‖(B ^ p) ^ (n / p)‖ * ‖B ^ (n % p)‖ :=
+        norm_mul_le _ _
+    _ ≤ (r + ((1 + κ) ^ p - 1)) ^ (n / p) * (1 + κ) ^ (n % p) :=
+        mul_le_mul (hpow _) (norm_pow_sub_pow_le hκ hA hBA (n % p)).2.1 (norm_nonneg _)
+          (pow_nonneg hq0 _)
+
+/-- The hypotheses of `norm_pow_le_of_perturb_sharp` are satisfiable with `B ≠ A`
+(in `ℝ`: `A = 1/2`, `B = 3/5`, `κ = 1/10`, `p = 1`, `r = 1/2`, so `q = 3/5`). -/
+theorem norm_pow_le_of_perturb_sharp_example :
+    ∀ n : ℕ, ‖((3 : ℝ) / 5) ^ n‖ ≤ (1 / 2 + ((1 + 1 / 10) ^ 1 - 1)) ^ (n / 1)
+      * (1 + 1 / 10) ^ (n % 1) :=
+  norm_pow_le_of_perturb_sharp (A := (1 : ℝ) / 2) (by norm_num)
+    (by rw [Real.norm_eq_abs, abs_le]; constructor <;> norm_num)
+    (by rw [Real.norm_eq_abs, abs_le]; constructor <;> norm_num)
+    (by rw [pow_one, Real.norm_eq_abs, abs_le]; constructor <;> norm_num)
+
 end UnitCourant

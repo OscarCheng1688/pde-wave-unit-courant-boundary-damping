@@ -22,6 +22,7 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 - C21 (paper proof, not yet independently reviewed): for $|\rho|+4K\beta<1$ ($K=8(4+k)$) every rate $\omega<\omega_\beta=\frac12\log\frac1{|\rho|+4K\beta}=r_{\rm wave}-O(\beta)$ is $h$-uniform (comparison with the explicit resolvent at $\lambda=1$); hence $r_{KG}(\beta,k)\to r_{\rm wave}(k)$ as $\beta\to0$, and the strong form of N3 holds up to an $O(\beta)$ loss.
 - C14b (formalized): Lemma 5.11(b) in separated-solution form, `CharFn.lean`.
 - C21a (formalized, abstract form): steps 2–3 of the proof of Proposition 5.24 (explicit resolvent of a cyclic contraction with $T^p=-\rho$; Neumann perturbation) in an arbitrary normed $\mathbb C$-algebra, `Resolvent.lean`; the concrete inputs are hypotheses.
+- C22 (paper proof, not yet independently reviewed; abstract core formalized as C22a): sharpened Theorem 5.4: with $q_\beta=|\rho|+e^{2K\beta}-1<1$ and $(1-\lambda)N^2\le\beta$, $\|A_\lambda^n\|\le\frac{e^{2K\beta}}{q_\beta}q_\beta^{t_n/2}$; hence $r_{KG}(\beta,k)\ge\frac12\log\frac1{q_\beta}$. This gives a better rate than C21, over a larger range of $\beta$ (Remark 5.26); what C21 adds is the inner-circle resolvent bound.
 - C9/C10: at Courant number one the exactness depends on the centred ghost-point closure; the first-order one-sided closure has decay rate $k\pi^2h^2/(4(1+k)^2)+O(h^3)$.
 
 ## Status
@@ -55,6 +56,7 @@ It is known (Tebou–Zuazua 2007) that the semi-discrete classical scheme loses 
 | C20 (uniform decay in the energy norm at every rate $\omega<1/K$, $K$ the constant of C16) | yes (Corollary 5.23) | paper-only | – | not yet reviewed |
 | C21 (small $\beta$: every rate $\omega<\omega_\beta=\frac12\log\frac1{|\rho|+4K\beta}$ is uniform; $r_{KG}(\beta,k)\ge\omega_\beta$, so $r_{KG}\to r_{\rm wave}$ as $\beta\to0$) | yes (Proposition 5.24) | paper-only | – | not yet reviewed |
 | C21a (Prop. 5.24 steps 2–3, abstract: resolvent of a cyclic contraction + Neumann perturbation) | yes (Proposition 5.24, steps 2–3) | formalized (`Resolvent.lean`; concrete inputs are hypotheses) | [run 49901267806](https://github.com/OscarCheng1688/pde-wave-unit-courant-boundary-damping/actions/runs/49901267806) | not yet reviewed |
+| C22 (sharpened Thm 5.4: $\|A_\lambda^n\|\le\frac{e^{2K\beta}}{q_\beta}q_\beta^{t_n/2}$, $q_\beta=|\rho|+e^{2K\beta}-1<1$; $r_{KG}\ge\frac12\log\frac1{q_\beta}$) | yes (Corollary 5.25) | partial: abstract steps (iii)–(iv) formalized (`norm_pow_le_of_perturb_sharp`, C22a) | – (pending) | not yet reviewed |
 | N1 (mode of C8 is the slowest) | no – numerical evidence and conjecture only | – | – | – |
 | N2 (uniform decay iff $1-\lambda=O(h^2)$) | numerical evidence; now proved in the energy norm for $\lambda\to1$ as C17 (with C12) | – | – | – |
 | N3 (crossover: uniform-in-$h$ bound on $\|A_h^n\|$ with the Klein–Gordon rate) | no – conjecture; its spectral part is proved as C13 + C14, and a uniform bound with some (non-optimal) rate as C17 | – | – | – |
