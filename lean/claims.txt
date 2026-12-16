@@ -42,3 +42,9 @@ C14b UnitCourant.charfn_iff
 C14b UnitCourant.charB_eq
 C14b UnitCourant.phiSeq_eq_U
 C14b UnitCourant.charfn_example
+C21a UnitCourant.resolvent_telescope_left
+C21a UnitCourant.resolvent_telescope_right
+C21a UnitCourant.cyclic_resolvent
+C21a UnitCourant.inverse_perturb
+C21a UnitCourant.cyclic_perturb_resolvent
+C21a UnitCourant.cyclic_perturb_example
